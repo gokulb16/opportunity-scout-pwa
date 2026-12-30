@@ -4,6 +4,7 @@ import concurrent.futures as cf
 import datetime as dt
 import html, json, os, pathlib, re, sys, threading, time, urllib.error, urllib.parse as up, urllib.request as ur
 import urllib.robotparser as rp
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 OUT=ROOT/'generated/snapshot.json'
@@ -16,12 +17,16 @@ LICENSES=re.compile(r'^(MIT|Apache-2\.0|BSD-[23]-Clause|GPL-[23]\.0(?:-only|-or-
 # Known public employer ATS boards; official portals are still checked for all others.
 GH={'Razorpay':'razorpaysoftwareprivatelimited','Stripe':'stripe','OpenAI':'openai','Anthropic':'anthropic','Databricks':'databricks','WorldQuant':'worldquant','Graviton Research Capital':'gravitonresearchcapital','Point72':'point72','DRW':'drweng','Qube Research & Technologies':'quberesearchandtechnologies','NK Securities Research':'nksecuritiesresearch','Greenland Investment Management':'greenlandinvestmentmanagement','AlphaGrep':'alphagrepsecurities','IMC Trading':'imc','Jump Trading':'jumptrading','Adyen':'adyen','Optiver':'optiverus'}
 ASHBY={'OpenAI':'openai','Cohere':'cohere'}
-SMART={'Visa':'Visa','ServiceNow':'servicenow','Tower Research Capital':'TowerResearchCapitalLLC'}
+SMART={'ServiceNow':'servicenow','Tower Research Capital':'TowerResearchCapitalLLC'}
 WORKABLE={'Hugging Face':'huggingface'}
 # These boards are independently indexed, public employer pages. Some have distinct
 # business-unit/campus boards; never infer completeness from one subsidiary board.
-PARTIAL_BOARDS={'Optiver','Adyen','Tower Research Capital','Adobe','ServiceNow'}
+PARTIAL_BOARDS={'Optiver','Adyen','Tower Research Capital','Adobe','ServiceNow','BlackRock','Salesforce','Visa','Barclays'}
 WORKDAY={
+'Visa':('visa.wd5.myworkdayjobs.com','visa'),
+'Salesforce':('salesforce.wd12.myworkdayjobs.com','external_career_site'),
+'Barclays':('barclays.wd3.myworkdayjobs.com','External_Career_Site_Barclays'),
+'BlackRock':('blackrock.wd1.myworkdayjobs.com','BlackRock_Professional'),
 'NVIDIA':('nvidia.wd5.myworkdayjobs.com','NVIDIAExternalCareerSite'),
 'Mastercard':('mastercard.wd1.myworkdayjobs.com','CorporateCareers'),
 'Adobe':('adobe.wd5.myworkdayjobs.com','external_experienced'),
@@ -31,6 +36,12 @@ WORKDAY={
 'Fidelity Investments':('fmr.wd1.myworkdayjobs.com','fidelitycareers')}
 # Verified official job-search pages (not alternate routes around refusals).
 SEARCH_PAGES={
+'Google':'https://www.google.com/about/careers/applications/jobs/results?location=India&page=1',
+'Microsoft':'https://apply.careers.microsoft.com/careers?location=India',
+'Deloitte':'https://southasiacareers.deloitte.com/go/Deloitte-India/718244/',
+'Two Sigma':'https://careers.twosigma.com/',
+'Susquehanna International Group':'https://careers.sig.com/jobs',
+'ServiceNow':'https://careers.servicenow.com/locations/apj/india/',
 'Apple':'https://jobs.apple.com/en-in/search/?location=india-INDC',
 'Infosys':'https://career.infosys.com/jobs?companyhiringtype=IL&countrycode=IN&searchJob=.',
 'HCLTech':'https://careers.hcltech.com/go/India/9553955',
@@ -107,6 +118,7 @@ def job(company,title,loc,url,desc='',employment='',department='',source='Offici
     title=clean(title,220);loc=clean(loc,220);url=urlsafe(url)
     if re.search(r'\b(talent community|expression of interest|general application|connect with us|talent pool)\b',title,re.I):return None
     if loc.upper()=='IN':loc='India'
+    elif re.search(r'(?:,|\s)IN$',loc):loc=re.sub(r'IN$','India',loc)
     tags=domains(title,clean(department,160))
     if not title or not url or not tags or not INDIA.search(loc) or not date_ok(deadline):return None
     if company.get('sector')=='Quant Finance' and 'Quant Finance' not in tags:tags.append('Quant Finance')
@@ -266,7 +278,13 @@ def workday(c,board):
     while pages<limit:
         try:d=first if pages==0 and not facets else public_request(endpoint,payload={**base,'appliedFacets':facets,'offset':offset})
         except Exception as e:
-            if not pages:raise
+            if not pages:
+                for j in first.get('jobPostings',[]):
+                    path=j.get('externalPath') or ''
+                    if path.startswith('/job/'):
+                        row=job(c,j.get('title'),j.get('locationsText'),root+'/'+site+path)
+                        if row:rows.append(row)
+                return rows,False,f'Workday: 1 pages (unfiltered); interrupted: {clean(e,100)}'
             return rows,False,f'Workday: {pages} pages; interrupted: {clean(e,100)}'
         hits=d.get('jobPostings');total=d.get('total')
         if not isinstance(hits,list) or not isinstance(total,int):raise ValueError('Unexpected Workday page')
@@ -369,12 +387,69 @@ def embedded_jobs(c,page,url):
             if row:rows.append(row)
     return rows,examined
 
+# Public HTML pagination only: follow an explicit link, or an observed numeric
+# page link on the same directory. Never synthesize unseen private API calls.
+def next_listing_page(parser,current,visited):
+    base=up.urlsplit(current);query=dict(up.parse_qsl(base.query))
+    a_candidates=[];numbered=[]
+    current_no=int(query.get('page','1')) if str(query.get('page','1')).isdigit() else 1
+    for a in parser.anchors+parser.links:
+        href=urlsafe(up.urljoin(current,a.attrs.get('href','')))
+        if not href or href in visited or href==urlsafe(current) or not same_host(href,current) or is_detail(href):continue
+        label=clean(a.attrs.get('aria-label') or a.attrs.get('title') or a.text(),100).lower()
+        rel=a.attrs.get('rel','').lower().split()
+        if 'next' in rel or re.fullmatch(r'next(?: page)?(?: [»›>])?|[»›>]|go to next page',label):
+            a_candidates.append(href);continue
+        # A numeric link must be part of a pagination control and point at the same list.
+        target=up.urlsplit(href)
+        number=re.fullmatch(r'(?:(?:go to )?page )?(\d+)',label)
+        if number and target.path.rstrip('/')==base.path.rstrip('/'):
+            node=a
+            for _ in range(5):
+                if not node:break
+                attrs=' '.join(str(node.attrs.get(k,'')) for k in ('class','id','aria-label','role'))
+                if re.search(r'paginat|page-nav|paging',attrs,re.I):
+                    if int(number[1])>current_no:numbered.append((int(number[1]),href))
+                    break
+                node=node.parent
+    if a_candidates:return a_candidates[0]
+    if numbered:return min(numbered)[1]
+    return None
+
+def career_sitemap_links(url):
+    """Discover only advertised same-host career sitemap URLs; never evade denies."""
+    u=up.urlsplit(url);root=f'{u.scheme}://{u.netloc}'
+    with robot_lock:r=robots_cache.get(root)
+    if not isinstance(r,rp.RobotFileParser):return [],0
+    # General corporate sitemaps can be enormous and unrelated. Use career-host
+    # maps or explicit job/career sitemap files only.
+    career_host=bool(re.search(r'(^|\.)(jobs?|careers?|talent|career)(\.|$)',u.hostname or '',re.I))
+    def allowed_map(v):
+        return same_host(v,url) and (career_host or bool(re.search(r'job|career|vacanc',up.urlsplit(v).path,re.I)))
+    queue=[v for v in r.site_maps() or [] if allowed_map(v)];seen=set();links=[];pages=0
+    while queue and pages<4:
+        sitemap=queue.pop(0)
+        if sitemap in seen:continue
+        seen.add(sitemap)
+        try:
+            xml=public_request(sitemap,False)
+            tree=ET.fromstring(xml);pages+=1
+        except Exception:continue
+        for child in tree:
+            loc=child.find('{*}loc')
+            v=urlsafe(loc.text) if loc is not None else ''
+            if not v or not same_host(v,url):continue
+            if child.tag.endswith('sitemap') and allowed_map(v):queue.append(v)
+            elif child.tag.endswith('url') and is_detail(v) and INDIA.search(up.unquote(v)):links.append(v)
+    return list(dict.fromkeys(links)),pages
+
 def portal(c,url=None):
     url=url or c['url']
     if not robots_allowed(url):return [],False,'Official portal robots/access restriction; no bypass',0,0
-    rows=[];pages=0;examined=0;seen=set();next_url=url;details=[]
-    while next_url and pages<12 and next_url not in seen:
-        seen.add(next_url)
+    rows=[];pages=0;examined=0;seen=set();next_url=url;details=[];listed=set()
+    # Continue beyond one search page, but keep an explicit bound and report partial.
+    while next_url and pages<25 and next_url not in seen:
+        seen.add(urlsafe(next_url))
         try:page=public_request(next_url,False)
         except Exception as e:
             if not pages:raise
@@ -383,28 +458,26 @@ def portal(c,url=None):
         parsed,n=structured_jobs(c,page,next_url);rows+=parsed;examined+=n
         embedded,n=embedded_jobs(c,page,next_url);rows+=embedded;examined+=n
         parser=ListingHTML();parser.feed(page)
-        next_candidate=None
-        for a in parser.anchors+parser.links:
+        next_candidate=next_listing_page(parser,next_url,seen)
+        for a in parser.anchors:
             href=urlsafe(up.urljoin(next_url,a.attrs.get('href','')))
             if not href or href==urlsafe(next_url) or not same_host(href,next_url):continue
-            label=clean(a.attrs.get('aria-label') or a.text(),230)
-            rel=a.attrs.get('rel','').lower().split()
-            if 'next' in rel or label.lower() in ('next','next page','next »','»','›'):
-                next_candidate=href
-                continue
-            if a.tag!='a' or not is_detail(href) or href in seen:continue
-            title=label or clean(a.attrs.get('title'),200)
+            if not is_detail(href) or href in seen or href in listed:continue
+            title=clean(a.attrs.get('aria-label') or a.text() or a.attrs.get('title'),230)
             if title.lower() in ('apply','apply now','view job','read more','learn more','view details','details'):continue
-            if not title or len(title)<4 or len(title)>160 or not domains(title):continue
-            # Explicit India/worldwide location from a single compact card only.
-            # Never use the whole page or search-query location as proof.
+            if not title or len(title)<4 or len(title)>190:continue
+            listed.add(href)
+            if not domains(title):continue
+            # Use the smallest single-job card. Higher-level list containers cannot
+            # lend a location to a different vacancy.
             node=a;match=None
-            for _ in range(4):
+            for _ in range(7):
                 if not node or node.tag in ('body','main','html',''):break
-                content=clean(node.text(),800)
-                if len(content)>550:break
-                matches=list(dict.fromkeys(x.group(0) for x in INDIA.finditer(content)))
-                # Only one distinct job link may be in the card to avoid location bleed.
+                content=clean(node.text(),1100)
+                if len(content)>1000:break
+                candidate=content
+                if re.search(r'(?:,|\s)IN(?:\s|$)',candidate):candidate+=' India'
+                matches=list(dict.fromkeys(x.group(0) for x in INDIA.finditer(candidate)))
                 if matches and node_job_links(node,next_url)=={href}:match=', '.join(matches);break
                 node=node.parent
             if match:
@@ -413,14 +486,21 @@ def portal(c,url=None):
             elif INDIA.search(up.unquote(href)):
                 details.append(href)
         next_url=next_candidate
-    # Verify detail pages if the URL explicitly contains an India location.
-    # Bounded, with no guesswork about hidden endpoints.
-    for href in list(dict.fromkeys(details))[:12]:
+        if next_url:time.sleep(.5)
+    # Only use job URLs explicitly published by an allowed public sitemap; verify
+    # each posting's structured fields, not the sitemap slug alone.
+    if not rows:
+        sitemap_links,n=career_sitemap_links(url);pages+=n;details+=sitemap_links
+    for href in list(dict.fromkeys(details))[:18]:
         try:
             page=public_request(href,False);pages+=1
             parsed,n=structured_jobs(c,page,href,True);rows+=parsed;examined+=n
+            time.sleep(.3)
+        except PermissionError:continue
+        except ur.HTTPError as e:
+            if e.code in (403,429):break
         except Exception:continue
-    return list(compact(rows).values()),False,f'Official portal reached; {pages} pages, {examined} structured/listed records examined; completeness not established',pages,examined
+    return list(compact(rows).values()),False,f'Official portal reached; {pages} pages, {len(listed)} distinct vacancy links, {examined} structured/listed records examined; completeness not established',pages,examined
 def employer(c):
     notes=[];rows=[];complete=False;pages=0;accessible=False;had_response=False;attempted=dt.datetime.now(dt.timezone.utc).isoformat()
     attempts=[]

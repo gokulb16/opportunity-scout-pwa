@@ -8,7 +8,7 @@ class Tests(unittest.TestCase):
     def test_all_73_unique(self):
         self.assertEqual(len(r.EMPLOYERS),73);self.assertEqual(len({x['name'] for x in r.EMPLOYERS}),73)
     def test_smartrecruiters_pagination(self):
-        company={'name':'Visa','sector':'FinTech'}
+        company={'name':'Example','sector':'FinTech'}
         def hit(id):return {'id':id,'name':'Software Engineer','location':{'country':'in','city':'Bangalore'},'typeOfEmployment':{'label':'Permanent'}}
         with patch.object(r,'request',side_effect=[{'content':[hit('100')],'totalFound':2},{'content':[hit('101')],'totalFound':2}]) as call:
             rows,complete,note=r.smartrecruiters(company,'visa')
@@ -59,4 +59,22 @@ class Tests(unittest.TestCase):
         page='<script type="application/json">'+json.dumps(raw)+'</script>'
         jobs,n=r.embedded_jobs({'name':'Example','sector':'AI'},page,'https://example.com/jobs')
         self.assertEqual(len(jobs),1);self.assertEqual(n,1)
+    def test_numbered_public_pagination(self):
+        c={'name':'Example','sector':'AI','url':'https://example.com/jobs?page=1'}
+        first='<main><table><tr><td><a href="/job/Software-Engineer/123">Software Engineer</a></td><td>Pune, IN</td></tr></table><nav aria-label="Pagination"><a href="?page=2">Page 2</a></nav></main>'
+        second='<main><div><a href="/job/AI-Engineer/456">AI Engineer</a><span>Chennai, India</span></div></main>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',side_effect=[first,second]) as req,patch.object(r.time,'sleep'):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertFalse(complete);self.assertEqual(len(rows),2);self.assertEqual(pages,2);self.assertIn('2 distinct vacancy links',note);self.assertIn('page=2',req.call_args.args[0])
+    def test_advertised_sitemap_only(self):
+        robot=r.rp.RobotFileParser();robot.parse(['User-agent: *','Disallow: /private/','Sitemap: https://careers.example.com/jobs-sitemap.xml','Sitemap: https://other.example.org/jobs.xml'])
+        xml='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://careers.example.com/job/India/Software-Engineer-123</loc></url><url><loc>https://other.example.org/job/India/Software-Engineer-456</loc></url></urlset>'
+        with patch.dict(r.robots_cache,{'https://careers.example.com':robot}),patch.object(r,'public_request',return_value=xml) as req:
+            urls,pages=r.career_sitemap_links('https://careers.example.com/jobs')
+        self.assertEqual(pages,1);self.assertEqual(len(urls),1);req.assert_called_once()
+    def test_workday_throttle_preserves_first_page(self):
+        init={'jobPostings':[{'title':'Software Engineer','locationsText':'Bengaluru','externalPath':'/job/India/Role_001'}],'total':8,'facets':[{'facetParameter':'locationCountry','values':[{'descriptor':'India','id':'IN'}]}]}
+        with patch.object(r,'public_request',side_effect=[init,r.ur.HTTPError('https://example.com',429,'Too Many Requests',{},None)]):
+            rows,complete,note=r.workday({'name':'NVIDIA','sector':'AI'},('nvidia.wd5.myworkdayjobs.com','NVIDIAExternalCareerSite'))
+        self.assertFalse(complete);self.assertEqual(len(rows),1);self.assertIn('interrupted',note)
 if __name__=='__main__':unittest.main(verbosity=2)
