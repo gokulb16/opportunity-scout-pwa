@@ -77,4 +77,28 @@ class Tests(unittest.TestCase):
         with patch.object(r,'public_request',side_effect=[init,r.ur.HTTPError('https://example.com',429,'Too Many Requests',{},None)]):
             rows,complete,note=r.workday({'name':'NVIDIA','sector':'AI'},('nvidia.wd5.myworkdayjobs.com','NVIDIAExternalCareerSite'))
         self.assertFalse(complete);self.assertEqual(len(rows),1);self.assertIn('interrupted',note)
+    def test_successfactors_path_pagination(self):
+        c={'name':'Deloitte','sector':'Finance','url':'https://southasiacareers.deloitte.com/go/Deloitte-India/718244/'}
+        first='<p>Results 1 – 1 of 2 Page 1 of 2</p><table><tr><td><a href="/job/Software-Engineer/123">Software Engineer</a></td><td>Pune, IN</td></tr></table><a href="/go/Deloitte-India/718244/25/?q=">2</a>'
+        second='<p>Results 2 – 2 of 2 Page 2 of 2</p><div><a href="/job/Finance-Analyst/456">Finance Analyst</a>Chennai, India</div>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',side_effect=[first,second]) as req,patch.object(r.time,'sleep'):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertEqual(len(rows),2);self.assertFalse(complete);self.assertIn('of 2 portal-reported postings',note);self.assertIn('/718244/25',req.call_args.args[0])
+    def test_apple_public_numbered_page(self):
+        c={'name':'Apple','sector':'Computer Science','url':'https://jobs.apple.com/en-in/search/?location=india-INDC'}
+        first='<p>2 Result(s)</p><div><a href="/en-in/details/200123456/software-engineer">Software Engineer</a>Location Hyderabad</div>'
+        second='<p>2 Result(s)</p><div><a href="/en-in/details/200123457/ai-engineer">AI Engineer</a>Location Bengaluru</div>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',side_effect=[first,second]) as req,patch.object(r.time,'sleep'):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertEqual(len(rows),2);self.assertIn('page=2',req.call_args.args[0]);self.assertFalse(complete)
+    def test_deshaw_india_role(self):
+        c={'name':'D. E. Shaw','sector':'Quant Finance','url':'https://www.deshawindia.com/careers'}
+        page='<main><div>Core Tech HYD/BLR/GGM <a href="/careers/core-tech-senior-member-techops-python-infra-7913">Core Tech/Senior Member, TechOps (Python Infra): We are seeking an experienced candidate.</a></div><div><a href="/careers/interviewing">Interviewing</a></div></main>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',return_value=page):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertEqual(len(rows),1);self.assertIn('Hyderabad',rows[0]['location']);self.assertIn('Quant Finance',rows[0]['domains']);self.assertNotIn('We are',rows[0]['title'])
+    def test_canonical_detail_url_deduplicates(self):
+        root='https://www.google.com/about/careers/applications/jobs/results/110424017793360582-staff-software-engineer-search'
+        rows=r.compact([{'url':root+'?location=India&page=1'},{'url':root+'?location=India&page=3'}])
+        self.assertEqual(list(rows),[root])
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -11,7 +11,7 @@ OUT=ROOT/'generated/snapshot.json'
 EMPLOYERS=json.loads((ROOT/'worker/employers.json').read_text())
 FIELDS=['Computer Science','AI','FinTech','Finance','Quant Finance']
 TOPICS=[['software-engineering','web-development','cybersecurity','database','cloud-native','developer-tools'],['machine-learning','artificial-intelligence','large-language-models','deep-learning','computer-vision','data-science'],['fintech','payments','open-banking','payment-processing','banking','financial-technology'],['finance','accounting','personal-finance','financial-analysis','budgeting','financial-data'],['quantitative-finance','algorithmic-trading','backtesting','quantitative-trading','portfolio-optimization','financial-engineering']]
-PATTERNS=[r'\b(software|developer|programming|computer science|full.?stack|front.?end|back.?end|cyber.?security|cloud|devops|data engineer|database|sre|site reliability|coding|information technology|systems engineer|backend|frontend)\b',r'\b(ai|ml|llm|machine learning|artificial intelligence|deep learning|data scien\w*|computer vision|natural language processing|generative ai)\b',r'\b(fin.?tech|digital payments?|open banking|financial technology|payment processing|digital lending|blockchain|defi)\b',r'\b(finance|financial|investment|accounting|credit risk|risk analyst|treasury|banking|audit|portfolio manager|trader|trading|capital markets|actuarial|underwriting)\b',r'\b(quant(?:itative)?(?: research| trading| developer| finance| analyst| engineer| strategist)?|algorithmic trading|systematic trading|market making|financial engineering|statistical arbitrage|backtesting|hft)\b']
+PATTERNS=[r'\b(software|developer|programming|computer science|full.?stack|front.?end|back.?end|cyber.?security|cloud|devops|data engineer|database|sre|site reliability|coding|information technology|systems engineer|backend|frontend|python|java|javascript|typescript|c\+\+|techops|data architect|platform engineer|security engineer|sap abap|sap ariba|core tech|technology infrastructure|network engineer)\b',r'\b(ai|ml|llm|machine learning|artificial intelligence|deep learning|data scien\w*|computer vision|natural language processing|generative ai)\b',r'\b(fin.?tech|digital payments?|open banking|financial technology|payment processing|digital lending|blockchain|defi)\b',r'\b(finance|financial|investment|accounting|credit risk|risk analyst|private credit|financial planning|financial operations|p&l reporting|treasury|banking|audit|portfolio manager|trader|trading|capital markets|actuarial|underwriting)\b',r'\b(quant(?:itative)?(?: research| trading| developer| finance| analyst| engineer| strategist)?|algorithmic trading|systematic trading|market making|financial engineering|statistical arbitrage|backtesting|hft)\b']
 INDIA=re.compile(r'\b(india|bengaluru|bangalore|chennai|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|coimbatore|kolkata|ahmedabad|jaipur|kochi|trivandrum|thiruvananthapuram|indore|remote worldwide|worldwide|anywhere|global remote)\b',re.I)
 LICENSES=re.compile(r'^(MIT|Apache-2\.0|BSD-[23]-Clause|GPL-[23]\.0(?:-only|-or-later)?|AGPL-3\.0(?:-only|-or-later)?|LGPL-[23](?:\.1|\.0)?(?:-only|-or-later)?|MPL-2\.0|ISC|Unlicense|EPL-[12]\.0|BSL-1\.0|0BSD|Zlib|Artistic-2\.0)$',re.I)
 # Known public employer ATS boards; official portals are still checked for all others.
@@ -39,6 +39,7 @@ SEARCH_PAGES={
 'Google':'https://www.google.com/about/careers/applications/jobs/results?location=India&page=1',
 'Microsoft':'https://apply.careers.microsoft.com/careers?location=India',
 'Deloitte':'https://southasiacareers.deloitte.com/go/Deloitte-India/718244/',
+'D. E. Shaw':'https://www.deshawindia.com/careers',
 'Two Sigma':'https://careers.twosigma.com/',
 'Susquehanna International Group':'https://careers.sig.com/jobs',
 'ServiceNow':'https://careers.servicenow.com/locations/apj/india/',
@@ -129,7 +130,18 @@ def job(company,title,loc,url,desc='',employment='',department='',source='Offici
     if typ=='Full-time' and not re.search(r'full.?time|permanent|regular',employment,re.I):verification+='employment type unconfirmed'
     else:verification+='confirm requirements on source'
     return dict(title=title,organization=company['name'],type=typ,domains=tags,source=source,url=url,location=loc,mode=mode or ('Remote' if 'remote' in loc.lower() else 'Hybrid' if 'hybrid' in loc.lower() else 'Unspecified'),deadline=deadline if date_ok(deadline) else '',eventDate='',reward='',skills=[],summary=clean(desc,250),eligibility='Confirm location, employment type and experience on the official posting.',level=level(title),checkedAt=AT,verification=verification)
-def compact(items):return {x['url']:x for x in items if x and x.get('url')}
+def canonical_job_url(url):
+    u=up.urlsplit(url)
+    if (u.hostname=='www.google.com' and re.match(r'/about/careers/applications/jobs/results/\d{8,}-',u.path)) or (u.hostname=='jobs.apple.com' and re.match(r'/[a-z-]+/details/\d+',u.path)) or (u.hostname=='www.deshawindia.com' and re.fullmatch(r'/careers/[\w-]+-\d{3,}/?',u.path)):
+        return up.urlunsplit((u.scheme,u.netloc,u.path.rstrip('/'),'',''))
+    return url
+def compact(items):
+    results={}
+    for row in items:
+        if not row or not row.get('url'):continue
+        url=canonical_job_url(row['url'])
+        results[url]={**row,'url':url}
+    return results
 def greenhouse(c,slug):
     data=request(f'https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true')
     if not isinstance(data.get('jobs'),list):raise ValueError('Invalid board response')
@@ -330,6 +342,7 @@ def same_host(u,v):
     return up.urlsplit(u).hostname==up.urlsplit(v).hostname
 def is_detail(u):
     parsed=up.urlsplit(u);p=parsed.path
+    if parsed.hostname=='www.deshawindia.com' and re.fullmatch(r'/careers/[\w-]+-\d{3,}/?',p):return True
     if re.search(r'/(job|jobs|position|positions|vacancy|vacancies|role|roles|jobdetail|jobdetails|job-detail|opportunities|details)/[^/?]+',p,re.I):
         return bool(re.search(r'\d{3,}|/[\w-]+-[\w-]+(?:/|$)',p,re.I))
     return bool(re.search(r'(?:^|&)(?:jobid|jobId|gh_jid|pid|requisitionId)=\w+',parsed.query,re.I))
@@ -393,11 +406,20 @@ def next_listing_page(parser,current,visited):
     base=up.urlsplit(current);query=dict(up.parse_qsl(base.query))
     a_candidates=[];numbered=[]
     current_no=int(query.get('page','1')) if str(query.get('page','1')).isdigit() else 1
+    # SuccessFactors publicly links category pages using path offsets
+    # (e.g. /go/Deloitte-India/718244/25/), not ?page=2.
+    sf=re.fullmatch(r'(/go/[^/]+/\d+)(?:/(\d+))?/?',base.path)
+    offsets=[]
     for a in parser.anchors+parser.links:
         href=urlsafe(up.urljoin(current,a.attrs.get('href','')))
         if not href or href in visited or href==urlsafe(current) or not same_host(href,current) or is_detail(href):continue
         label=clean(a.attrs.get('aria-label') or a.attrs.get('title') or a.text(),100).lower()
         rel=a.attrs.get('rel','').lower().split()
+        if sf:
+            target_sf=re.fullmatch(re.escape(sf[1])+r'(?:/(\d+))?/?',up.urlsplit(href).path)
+            if target_sf and int(target_sf[1] or 0)>int(sf[2] or 0):
+                if re.fullmatch(r'(?:page )?\d+|next(?: page)?|[»›>]',label) or 'next' in rel:
+                    offsets.append((int(target_sf[1]),href));continue
         if 'next' in rel or re.fullmatch(r'next(?: page)?(?: [»›>])?|[»›>]|go to next page',label):
             a_candidates.append(href);continue
         # A numeric link must be part of a pagination control and point at the same list.
@@ -412,6 +434,7 @@ def next_listing_page(parser,current,visited):
                     if int(number[1])>current_no:numbered.append((int(number[1]),href))
                     break
                 node=node.parent
+    if offsets:return min(offsets)[1]
     if a_candidates:return a_candidates[0]
     if numbered:return min(numbered)[1]
     return None
@@ -446,9 +469,10 @@ def career_sitemap_links(url):
 def portal(c,url=None):
     url=url or c['url']
     if not robots_allowed(url):return [],False,'Official portal robots/access restriction; no bypass',0,0
-    rows=[];pages=0;examined=0;seen=set();next_url=url;details=[];listed=set()
+    rows=[];pages=0;examined=0;seen=set();next_url=url;details=[];listed=set();reported_total=None;stalled=0
     # Continue beyond one search page, but keep an explicit bound and report partial.
-    while next_url and pages<25 and next_url not in seen:
+    page_cap=100 if c['name']=='Deloitte' else 25
+    while next_url and pages<page_cap and urlsafe(next_url) not in seen:
         seen.add(urlsafe(next_url))
         try:page=public_request(next_url,False)
         except Exception as e:
@@ -458,12 +482,19 @@ def portal(c,url=None):
         parsed,n=structured_jobs(c,page,next_url);rows+=parsed;examined+=n
         embedded,n=embedded_jobs(c,page,next_url);rows+=embedded;examined+=n
         parser=ListingHTML();parser.feed(page)
+        visible=parser.root.text()
+        total_match=re.search(r'([\d,]+)\s+(?:Result\(s\)|jobs matched)|Results\s+\d+\s*[–—-]\s*\d+\s+of\s+([\d,]+)',visible,re.I)
+        if total_match:
+            reported_total=int((total_match[1] or total_match[2]).replace(',',''))
+        before=len(listed);before_rows=len(rows)
         next_candidate=next_listing_page(parser,next_url,seen)
         for a in parser.anchors:
             href=urlsafe(up.urljoin(next_url,a.attrs.get('href','')))
             if not href or href==urlsafe(next_url) or not same_host(href,next_url):continue
             if not is_detail(href) or href in seen or href in listed:continue
             title=clean(a.attrs.get('aria-label') or a.text() or a.attrs.get('title'),230)
+            if c['name']=='D. E. Shaw':
+                title=re.split(r':\s+(?:We |The |Our |Are |As |This )',title,maxsplit=1,flags=re.I)[0]
             if title.lower() in ('apply','apply now','view job','read more','learn more','view details','details'):continue
             if not title or len(title)<4 or len(title)>190:continue
             listed.add(href)
@@ -477,16 +508,29 @@ def portal(c,url=None):
                 if len(content)>1000:break
                 candidate=content
                 if re.search(r'(?:,|\s)IN(?:\s|$)',candidate):candidate+=' India'
+                if c['name']=='D. E. Shaw':
+                    for code,city in [('HYD','Hyderabad'),('BLR','Bengaluru'),('GGM','Gurugram')]:
+                        if re.search(r'(?<![A-Z])'+code+r'(?![A-Z])',candidate):candidate+=' '+city
                 matches=list(dict.fromkeys(x.group(0) for x in INDIA.finditer(candidate)))
                 if matches and node_job_links(node,next_url)=={href}:match=', '.join(matches);break
                 node=node.parent
             if match:
                 row=job(c,title,match,href)
                 if row:row['verification']='Official public listing card; confirm location, type and requirements on job page';rows.append(row);examined+=1
-            elif INDIA.search(up.unquote(href)):
+            elif INDIA.search(up.unquote(href)) or c['name']=='D. E. Shaw':
                 details.append(href)
+        # Apple's public India search has a numbered page parameter even where
+        # its pagination buttons don't have an href. Require a current result
+        # total and fresh vacancy IDs before traversing the documented page URL.
+        if c['name']=='Apple' and reported_total and len(listed)<reported_total and len(listed)>before:
+            part=up.urlsplit(next_url);q=dict(up.parse_qsl(part.query))
+            if part.hostname=='jobs.apple.com' and q.get('location')=='india-INDC' and re.fullmatch(r'/en-in/search/?',part.path):
+                q['page']=str(int(q.get('page','1'))+1)
+                next_candidate=up.urlunsplit((part.scheme,part.netloc,part.path,up.urlencode(q),''))
+        stalled=stalled+1 if len(listed)==before and len(rows)==before_rows and not parsed and not embedded else 0
+        if stalled>=3:break
         next_url=next_candidate
-        if next_url:time.sleep(.5)
+        if next_url:time.sleep(1 if c['name']=='Deloitte' else .5)
     # Only use job URLs explicitly published by an allowed public sitemap; verify
     # each posting's structured fields, not the sitemap slug alone.
     if not rows:
@@ -500,7 +544,8 @@ def portal(c,url=None):
         except ur.HTTPError as e:
             if e.code in (403,429):break
         except Exception:continue
-    return list(compact(rows).values()),False,f'Official portal reached; {pages} pages, {len(listed)} distinct vacancy links, {examined} structured/listed records examined; completeness not established',pages,examined
+    total_note=f' of {reported_total} portal-reported postings' if reported_total is not None else ''
+    return list(compact(rows).values()),False,f'Official portal reached; {pages} pages, {len(listed)} distinct vacancy links{total_note}, {examined} structured/listed records examined; completeness not established',pages,examined
 def employer(c):
     notes=[];rows=[];complete=False;pages=0;accessible=False;had_response=False;attempted=dt.datetime.now(dt.timezone.utc).isoformat()
     attempts=[]
@@ -593,7 +638,7 @@ def issues(field,repo):
         rows.append(dict(title=clean(j.get('title'),180),organization=repo,domains=[field],kind='Open issue',source='GitHub',url=url.lower(),summary='Open issue labeled good first issue. Review the description and contribution guidelines.',language='',license='',level='Beginner',checkedAt=AT,verification='GitHub search API · open at scan time',status='listed'))
     return rows
 def merge(old,current,complete,attr='organization'):
-    result={x['url']:x for x in old if x.get('url') and x.get(attr) not in complete and date_ok(x.get('deadline') or x.get('eventDate'))}
+    result=compact(x for x in old if x.get('url') and x.get(attr) not in complete and date_ok(x.get('deadline') or x.get('eventDate')))
     result.update(compact(current))
     return list(result.values())
 def main():
