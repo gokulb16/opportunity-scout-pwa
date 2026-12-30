@@ -22,6 +22,6 @@ The `public/` folder is the deployable site. Run `node scripts/test-pwa.mjs` aft
 
 ## Company coverage audit
 
-Each hourly run schedules every one of the 73 employers; the latest attempt, verified response, matching openings and last successful feed time are recorded separately. The collector supports public Greenhouse and Ashby feeds, SmartRecruiters country pagination, the publicly accessible Amazon search and eligible Workday boards, and structured listings plus explicit next-page links on career websites. It respects robots restrictions and does not retry denied paths or confidential endpoints. A successful response from one independently published business-unit board is not a guarantee of all company openings.
+Each hourly run schedules every one of the 73 employers; the latest attempt, verified response, matching openings and last successful feed time are recorded separately. The collector supports public Greenhouse and Ashby feeds, SmartRecruiters global pagination, Workable published listings, the publicly accessible Amazon search and eligible Workday boards, and structured listings plus explicit next-page links on career websites. It respects robots restrictions and does not retry denied paths or confidential endpoints. A successful response from one independently published business-unit board is not a guarantee of all company openings.
 
 Regression tests: `python3 scripts/test-hourly-research.py`. Live source availability is reported by the GitHub Actions snapshot.

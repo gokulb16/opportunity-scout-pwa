@@ -44,4 +44,19 @@ class Tests(unittest.TestCase):
         self.assertTrue(complete);self.assertEqual(len(rows),2);self.assertEqual(f.call_args.kwargs['payload']['offset'],1)
     def test_talent_pool_not_a_job(self):
         self.assertIsNone(r.job({'name':'Firm','sector':'Quant Finance'},'Quant Talent Community','India','https://example.com/job/1'))
+    def test_empty_smart_board_not_authoritative(self):
+        with patch.object(r,'request',return_value={'content':[],'totalFound':0}):
+            jobs,complete,note=r.smartrecruiters({'name':'Visa','sector':'FinTech'},'Visa')
+        self.assertEqual(jobs,[]);self.assertFalse(complete);self.assertIn('empty board',note)
+    def test_workable_published_jobs_only(self):
+        hits=[{'title':'AI Engineer','location':{'country_code':'IN','city':'Bengaluru'},'shortlink':'https://apply.workable.com/j/0123','state':'published'},{'title':'AI Engineer','location':{'country_code':'IN'},'shortlink':'https://apply.workable.com/j/4567','state':'draft'}]
+        with patch.object(r,'request',return_value={'jobs':hits}):
+            jobs,complete,note=r.workable({'name':'Hugging Face','sector':'AI'},'huggingface')
+        self.assertTrue(complete);self.assertEqual(len(jobs),1)
+    def test_embedded_public_job_data(self):
+        import json
+        raw={'jobs':[{'jobTitle':'Software Engineer','jobUrl':'/jobs/123/software-engineer','location':{'city':'Chennai','country':'IN'}},{'title':'AI engineer','url':'/privacy','location':'India'}]}
+        page='<script type="application/json">'+json.dumps(raw)+'</script>'
+        jobs,n=r.embedded_jobs({'name':'Example','sector':'AI'},page,'https://example.com/jobs')
+        self.assertEqual(len(jobs),1);self.assertEqual(n,1)
 if __name__=='__main__':unittest.main(verbosity=2)
