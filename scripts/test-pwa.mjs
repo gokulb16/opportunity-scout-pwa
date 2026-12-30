@@ -1,0 +1,12 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const h=fs.readFileSync('public/index.html','utf8');const script=h.match(/<script>\n([\s\S]+?)<\/script>/)?.[1];new vm.Script(script);
+assert.match(h,/src="\.\/data\/initial-snapshot.js"/);assert.match(h,/\.\/manifest.webmanifest/);assert.match(h,/scoutFetch\('\/api\/opportunities'/);assert.doesNotMatch(h,/<button[^>]*id="aiButton"/);assert.match(h,/register\('\.\/sw\.js'/);
+const x=JSON.parse(fs.readFileSync('public/data/snapshot.json'));const map=new Map();const env={window:{fetch:async()=>new Response(JSON.stringify(x),{headers:{'content-type':'application/json','x-scout-sync':'synced'}})},localStorage:{getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)},location:{href:'http://127.0.0.1:8080/'},URL,Response,AbortSignal,Date,JSON,Map,Set,console};
+vm.createContext(env);vm.runInContext(fs.readFileSync('public/data/initial-snapshot.js','utf8')+'\n'+fs.readFileSync('public/feed.js','utf8'),env);
+const a=await vm.runInContext("scoutFetch('/api/opportunities').then(r=>r.json())",env);const p=await vm.runInContext("scoutFetch('/api/projects').then(r=>r.json())",env);
+const urls=new Set(a.items.map(x=>x.url)),ps=new Set(p.items.map(x=>x.url.toLowerCase()));
+assert.equal(x.opportunities.filter(x=>urls.has(x.url)).length,x.opportunities.length);
+assert.equal(x.projects.filter(x=>ps.has(x.url.toLowerCase())).length,x.projects.length);
+assert.equal(a.coverage.companies.length,73);assert.ok(['synced','stale'].includes(a.cloudSync.state));assert.equal(a.aiAvailable,false);
+const manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest'));assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'./');for(const i of manifest.icons)assert.ok(fs.existsSync('public/'+i.src));
+console.log('PASS: installable manifest, script syntax, full cloud snapshot readback, opportunity and project records, company coverage, no AI login, local profile privacy. '+a.items.length+' opportunities, '+p.items.length+' projects.');

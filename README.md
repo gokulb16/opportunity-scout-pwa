@@ -1,2 +1,21 @@
-# opportunity-scout-pwa
-Public installable opportunity dashboard with hourly job, hackathon and open-source project updates.
+# Opportunity Scout — public installable PWA
+
+An independent, browser-based opportunity tracker for Computer Science, AI, Finance, FinTech and Quant Finance. Runs without ChatGPT, API subscriptions, GitHub sign-in or a local server.
+
+**Install:** open https://gokulb16.github.io/opportunity-scout-pwa/ in Edge or Chrome and click Install in the app or browser. On Android, use Chrome's Install app; on iPhone/iPad use Safari's Add to Home Screen.
+
+## Updates
+
+The GitHub Actions workflow runs every hour at minute 17 UTC (minute 47 IST). It collects official/public employer and event feeds and rotates GitHub project searches across topics, commits `generated/snapshot.json`, builds the static PWA and publishes it to GitHub Pages. The app checks the public feed on launch, on focus and periodically while open. No login or ChatGPT service is required for use. GitHub may delay scheduled runs; internet access is required for new information.
+
+Coverage is best effort, not complete: some portals do not provide a usable public API, block robots or have paginated/dynamic data. Each tracked employer has a coverage status. Old records can remain cached when sources fail; confirm details and eligibility on the original posting. The collector focuses on India and worldwide/remote opportunities.
+
+The service worker caches the dashboard and data for offline viewing. Bookmarks, profile, and application tracking remain in the browser's local storage; they aren't uploaded or shared with GitHub. The public repo contains only public opportunity data, public-source collection code and the static app.
+
+## Build
+
+```sh
+SCOUT_PUBLIC_FEED=https://raw.githubusercontent.com/gokulb16/opportunity-scout-pwa/main/generated/snapshot.json node scripts/build-pwa.mjs
+```
+
+The `public/` folder is the deployable site. Run `node scripts/test-pwa.mjs` after a build to check the packaged snapshot and application.

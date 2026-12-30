@@ -1,0 +1,548 @@
+[
+  {
+    "title": "First Contributions",
+    "url": "https://github.com/firstcontributions/first-contributions",
+    "organization": "firstcontributions",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Practice a first pull request and learn the collaborative Git workflow.",
+    "language": "Markdown",
+    "level": "Beginner",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "freeCodeCamp",
+    "url": "https://github.com/freeCodeCamp/freeCodeCamp",
+    "organization": "freeCodeCamp",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Help improve coding curriculum, accessibility and the learning platform.",
+    "language": "JavaScript / TypeScript",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "VS Code (Code - OSS)",
+    "url": "https://github.com/microsoft/vscode",
+    "organization": "microsoft",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Contribute to editor features, testing and developer tooling.",
+    "language": "TypeScript",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "FastAPI",
+    "url": "https://github.com/FastAPI/FastAPI",
+    "organization": "FastAPI",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Improve the Python API framework, tests and documentation.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Django",
+    "url": "https://github.com/django/django",
+    "organization": "django",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Web framework with opportunities in documentation, tests and framework improvements.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license",
+    "issueUrl": "https://code.djangoproject.com/"
+  },
+  {
+    "title": "Apache Superset",
+    "url": "https://github.com/apache/superset",
+    "organization": "apache",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Open data visualization and business intelligence platform.",
+    "language": "Python / TypeScript",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "CPython",
+    "url": "https://github.com/python/cpython",
+    "organization": "python",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Work on the Python interpreter, standard library, tests or documentation.",
+    "language": "Python / C",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Kubernetes",
+    "url": "https://github.com/kubernetes/kubernetes",
+    "organization": "kubernetes",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Container orchestration, cluster tooling and infrastructure documentation.",
+    "language": "Go",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Inkscape",
+    "url": "https://gitlab.com/inkscape/inkscape",
+    "organization": "inkscape",
+    "domains": [
+      "Computer Science"
+    ],
+    "source": "GitLab",
+    "kind": "Repository",
+    "summary": "Vector graphics editor with public source and issue tracker.",
+    "language": "C++",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license",
+    "issueUrl": "https://gitlab.com/inkscape/inkscape/-/issues"
+  },
+  {
+    "title": "Hugging Face Transformers",
+    "url": "https://github.com/huggingface/transformers",
+    "organization": "huggingface",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Model implementations, inference, training and model documentation.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "PyTorch",
+    "url": "https://github.com/pytorch/pytorch",
+    "organization": "pytorch",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Deep learning framework, numerical kernels and testing infrastructure.",
+    "language": "Python / C++",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "scikit-learn",
+    "url": "https://github.com/scikit-learn/scikit-learn",
+    "organization": "scikit-learn",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Machine learning algorithms, model evaluation and documentation.",
+    "language": "Python / Cython",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "LangChain",
+    "url": "https://github.com/langchain-ai/langchain",
+    "organization": "langchain-ai",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Libraries for building and evaluating LLM-powered applications.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "vLLM",
+    "url": "https://github.com/vllm-project/vllm",
+    "organization": "vllm-project",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "High-throughput model serving and inference optimization.",
+    "language": "Python / C++",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Hugging Face Datasets",
+    "url": "https://github.com/huggingface/datasets",
+    "organization": "huggingface",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Dataset loading, transformations and AI data workflows.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Ollama",
+    "url": "https://github.com/ollama/ollama",
+    "organization": "ollama",
+    "domains": [
+      "AI"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Tools for running language models locally and serving inference.",
+    "language": "Go",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Actual Budget",
+    "url": "https://github.com/actualbudget/actual",
+    "organization": "actualbudget",
+    "domains": [
+      "Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Personal budgeting and transaction-management application.",
+    "language": "TypeScript",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Firefly III",
+    "url": "https://github.com/firefly-iii/firefly-iii",
+    "organization": "firefly-iii",
+    "domains": [
+      "Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Personal finance tracking, budgeting and transaction reports.",
+    "language": "PHP",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Beancount",
+    "url": "https://github.com/beancount/beancount",
+    "organization": "beancount",
+    "domains": [
+      "Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Plain-text double-entry accounting and financial reporting.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "GnuCash",
+    "url": "https://github.com/Gnucash/gnucash",
+    "organization": "Gnucash",
+    "domains": [
+      "Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Personal and small business double-entry accounting software.",
+    "language": "C / C++",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Ledger",
+    "url": "https://github.com/ledger/ledger",
+    "organization": "ledger",
+    "domains": [
+      "Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Command-line double-entry accounting and financial reports.",
+    "language": "C++",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "FinanceToolkit",
+    "url": "https://github.com/JerBouma/FinanceToolkit",
+    "organization": "JerBouma",
+    "domains": [
+      "Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Financial analysis metrics, ratios, valuation and risk calculations.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Hyperswitch",
+    "url": "https://github.com/juspay/hyperswitch",
+    "organization": "juspay",
+    "domains": [
+      "FinTech"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Payment orchestration, payment integrations and reconciliation.",
+    "language": "Rust",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Apache Fineract",
+    "url": "https://github.com/apache/fineract",
+    "organization": "apache",
+    "domains": [
+      "FinTech"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Core banking and financial inclusion software.",
+    "language": "Java",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Kill Bill",
+    "url": "https://github.com/killbill/killbill",
+    "organization": "killbill",
+    "domains": [
+      "FinTech"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Subscription billing and payment lifecycle infrastructure.",
+    "language": "Java",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "TigerBeetle",
+    "url": "https://github.com/tigerbeetle/tigerbeetle",
+    "organization": "tigerbeetle",
+    "domains": [
+      "FinTech"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Financial transaction database and dependable ledger infrastructure.",
+    "language": "Zig",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Mojaloop Central Ledger",
+    "url": "https://github.com/mojaloop/central-ledger",
+    "organization": "mojaloop",
+    "domains": [
+      "FinTech"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Digital payment interoperability and settlement infrastructure.",
+    "language": "JavaScript",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Mifos X Web App",
+    "url": "https://github.com/openMF/web-app",
+    "organization": "openMF",
+    "domains": [
+      "FinTech"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Web interface for financial inclusion and core banking operations.",
+    "language": "TypeScript / Angular",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "QuantConnect LEAN",
+    "url": "https://github.com/QuantConnect/Lean",
+    "organization": "QuantConnect",
+    "domains": [
+      "Quant Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Event-driven backtesting and quantitative trading research engine.",
+    "language": "C# / Python",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Microsoft Qlib",
+    "url": "https://github.com/microsoft/qlib",
+    "organization": "microsoft",
+    "domains": [
+      "Quant Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Machine learning workflows for quantitative investment research.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "QuantLib",
+    "url": "https://github.com/lballabio/QuantLib",
+    "organization": "lballabio",
+    "domains": [
+      "Quant Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Quantitative finance library for pricing, curves and financial mathematics.",
+    "language": "C++",
+    "level": "Advanced",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "QuantStats",
+    "url": "https://github.com/ranaroussi/quantstats",
+    "organization": "ranaroussi",
+    "domains": [
+      "Quant Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Portfolio performance analysis and quantitative risk metrics.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "bt",
+    "url": "https://github.com/pmorissette/bt",
+    "organization": "pmorissette",
+    "domains": [
+      "Quant Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Flexible portfolio strategy simulation and backtesting.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  },
+  {
+    "title": "Zipline Reloaded",
+    "url": "https://github.com/stefan-jansen/zipline-reloaded",
+    "organization": "stefan-jansen",
+    "domains": [
+      "Quant Finance"
+    ],
+    "source": "GitHub",
+    "kind": "Repository",
+    "summary": "Event-driven research and historical strategy evaluation.",
+    "language": "Python",
+    "level": "Intermediate",
+    "license": "",
+    "checkedAt": "2026-12-29T00:00:00Z",
+    "verification": "Public source repository reviewed · check contribution rules and license"
+  }
+]

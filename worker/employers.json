@@ -1,0 +1,720 @@
+[
+  {
+    "name": "Google",
+    "sector": "Computer Science",
+    "url": "https://www.google.com/about/careers/applications/jobs/results",
+    "searchSite": "google.com/about/careers",
+    "aliases": [
+      "Alphabet"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Microsoft",
+    "sector": "Computer Science",
+    "url": "https://careers.microsoft.com/v2/global/en/locations/india.html",
+    "searchSite": "careers.microsoft.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Amazon",
+    "sector": "Computer Science",
+    "url": "https://www.amazon.jobs/en/search?base_query=&country=IND&loc_query=India",
+    "searchSite": "amazon.jobs",
+    "aliases": [
+      "Amazon Web Services",
+      "AWS"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Apple",
+    "sector": "Computer Science",
+    "url": "https://www.apple.com/careers/in/",
+    "searchSite": "jobs.apple.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Meta",
+    "sector": "Computer Science",
+    "url": "https://www.metacareers.com/",
+    "searchSite": "metacareers.com",
+    "aliases": [
+      "Facebook"
+    ],
+    "coverage": "Official careers portal linked by Meta · access may be restricted",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Oracle",
+    "sector": "Computer Science",
+    "url": "https://careers.oracle.com/en/sites/jobsearch/jobs?hl=en-IN",
+    "searchSite": "careers.oracle.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "IBM",
+    "sector": "Computer Science",
+    "url": "https://www.ibm.com/in-en/careers/search",
+    "searchSite": "ibm.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "SAP",
+    "sector": "Computer Science",
+    "url": "https://jobs.sap.com/en/jobs/?country=India&orderby=0&page=1&pagesize=20&radius=100",
+    "searchSite": "jobs.sap.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Accenture",
+    "sector": "Computer Science",
+    "url": "https://www.accenture.com/in-en/careers/jobsearch",
+    "searchSite": "accenture.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "TCS",
+    "sector": "Computer Science",
+    "url": "https://www.tcs.com/careers",
+    "searchSite": "tcs.com/careers",
+    "aliases": [
+      "Tata Consultancy Services"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Infosys",
+    "sector": "Computer Science",
+    "url": "https://career.infosys.com/",
+    "searchSite": "career.infosys.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Wipro",
+    "sector": "Computer Science",
+    "url": "https://careers.wipro.com/go/India/9649255",
+    "searchSite": "careers.wipro.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Cognizant",
+    "sector": "Computer Science",
+    "url": "https://careers.cognizant.com/india-en/jobs",
+    "searchSite": "careers.cognizant.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Deloitte",
+    "sector": "Computer Science",
+    "url": "https://www.deloitte.com/ui/en/careers/careers.html",
+    "searchSite": "deloitte.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Capgemini",
+    "sector": "Computer Science",
+    "url": "https://careers.capgemini.com/search",
+    "searchSite": "careers.capgemini.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "HCLTech",
+    "sector": "Computer Science",
+    "url": "https://careers.hcltech.com/India",
+    "searchSite": "careers.hcltech.com",
+    "aliases": [
+      "HCL Technologies"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Cisco",
+    "sector": "Computer Science",
+    "url": "https://careers.cisco.com/global/en/india/",
+    "searchSite": "careers.cisco.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Adobe",
+    "sector": "Computer Science",
+    "url": "https://careers.adobe.com/us/en/search-results?qcountry=India",
+    "searchSite": "careers.adobe.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Salesforce",
+    "sector": "Computer Science",
+    "url": "https://www.salesforce.com/company/careers/jobs/?bc=OTH&country=India&page=1",
+    "searchSite": "salesforce.com/company/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "ServiceNow",
+    "sector": "Computer Science",
+    "url": "https://careers.servicenow.com/jobs/?country=India",
+    "searchSite": "careers.servicenow.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Atlassian",
+    "sector": "Computer Science",
+    "url": "https://www.atlassian.com/company/careers/all-jobs",
+    "searchSite": "atlassian.com/company/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Snowflake",
+    "sector": "Computer Science",
+    "url": "https://careers.snowflake.com/us/en/search-results",
+    "searchSite": "careers.snowflake.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "NVIDIA",
+    "sector": "AI",
+    "url": "https://www.nvidia.com/en-in/about-nvidia/careers/",
+    "searchSite": "nvidia.wd5.myworkdayjobs.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "OpenAI",
+    "sector": "AI",
+    "url": "https://openai.com/careers/",
+    "searchSite": "openai.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Google DeepMind",
+    "sector": "AI",
+    "url": "https://deepmind.google/careers/",
+    "searchSite": "deepmind.google/careers",
+    "aliases": [
+      "DeepMind"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Anthropic",
+    "sector": "AI",
+    "url": "https://www.anthropic.com/careers",
+    "searchSite": "anthropic.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Cohere",
+    "sector": "AI",
+    "url": "https://cohere.com/careers",
+    "searchSite": "cohere.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Databricks",
+    "sector": "AI",
+    "url": "https://www.databricks.com/company/careers/open-positions",
+    "searchSite": "databricks.com/company/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Hugging Face",
+    "sector": "AI",
+    "url": "https://apply.workable.com/huggingface",
+    "searchSite": "apply.workable.com/huggingface",
+    "aliases": [
+      "HuggingFace"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Visa",
+    "sector": "FinTech",
+    "url": "https://www.visa.co.in/careers.html",
+    "searchSite": "jobs.smartrecruiters.com/Visa",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Stripe",
+    "sector": "FinTech",
+    "url": "https://stripe.com/careers/search",
+    "searchSite": "stripe.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "PayPal",
+    "sector": "FinTech",
+    "url": "https://careers.pypl.com/locations/india/",
+    "searchSite": "careers.pypl.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Mastercard",
+    "sector": "FinTech",
+    "url": "https://careers.mastercard.com/us/en/search-results",
+    "searchSite": "careers.mastercard.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Revolut",
+    "sector": "FinTech",
+    "url": "https://www.revolut.com/en-IN/careers/",
+    "searchSite": "revolut.com/en-IN/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Adyen",
+    "sector": "FinTech",
+    "url": "https://careers.adyen.com/",
+    "searchSite": "careers.adyen.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Razorpay",
+    "sector": "FinTech",
+    "url": "https://razorpay.com/careers/",
+    "searchSite": "job-boards.greenhouse.io/razorpaysoftwareprivatelimited",
+    "aliases": [
+      "Razorpay Software Private Limited"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "JPMorgan Chase",
+    "sector": "Finance",
+    "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs?location=India&locationId=300000000289360&locationLevel=country&mode=location",
+    "searchSite": "jpmc.fa.oraclecloud.com",
+    "aliases": [
+      "JPMorgan",
+      "J.P. Morgan",
+      "JP Morgan"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Goldman Sachs",
+    "sector": "Finance",
+    "url": "https://www.goldmansachs.com/worldwide/india/careers",
+    "searchSite": "goldmansachs.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Morgan Stanley",
+    "sector": "Finance",
+    "url": "https://morganstanley.eightfold.ai/careers?location=India",
+    "searchSite": "morganstanley.eightfold.ai",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Citi",
+    "sector": "Finance",
+    "url": "https://jobs.citi.com/location/india-jobs/287/1269750/2/1",
+    "searchSite": "jobs.citi.com",
+    "aliases": [
+      "Citigroup"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "HSBC",
+    "sector": "Finance",
+    "url": "https://portal.careers.hsbc.com/careers?location=India",
+    "searchSite": "portal.careers.hsbc.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Barclays",
+    "sector": "Finance",
+    "url": "https://search.jobs.barclays/search-jobs/India",
+    "searchSite": "search.jobs.barclays",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "UBS",
+    "sector": "Finance",
+    "url": "https://www.ubs.com/global/en/careers/about-us/locations/india.html",
+    "searchSite": "jobs.ubs.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Allianz",
+    "sector": "Finance",
+    "url": "https://careers.allianz.com/global/en/search-results?qcountry=India",
+    "searchSite": "careers.allianz.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "AXA",
+    "sector": "Finance",
+    "url": "https://jobs.axa.com/careers-home",
+    "searchSite": "careers.axa.com",
+    "aliases": [
+      "AXA XL"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Swiss Re",
+    "sector": "Finance",
+    "url": "https://www.swissre.com/careers/india.html",
+    "searchSite": "swissre.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Zurich Insurance",
+    "sector": "Finance",
+    "url": "https://www.zurich.com/en/careers",
+    "searchSite": "zurich.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "BlackRock",
+    "sector": "Finance",
+    "url": "https://careers.blackrock.com/location/india-jobs/45831/1269750/2/1",
+    "searchSite": "careers.blackrock.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Fidelity Investments",
+    "sector": "Finance",
+    "url": "https://jobs.fidelity.com/in/",
+    "searchSite": "jobs.fidelity.com",
+    "aliases": [
+      "Fidelity"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Moody’s",
+    "sector": "Finance",
+    "url": "https://careers.moodys.com/en/search-jobs",
+    "searchSite": "careers.moodys.com",
+    "aliases": [
+      "Moody's",
+      "Moody’s Corporation"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "S&P Global",
+    "sector": "Finance",
+    "url": "https://careers.spglobal.com/jobs",
+    "searchSite": "careers.spglobal.com",
+    "aliases": [
+      "SP Global"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Hudson River Trading",
+    "sector": "Quant Finance",
+    "url": "https://www.hudsonrivertrading.com/careers/",
+    "searchSite": "hudsonrivertrading.com/careers",
+    "aliases": [
+      "HRT",
+      "Hudson Trading"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Jane Street",
+    "sector": "Quant Finance",
+    "url": "https://www.janestreet.com/join-jane-street/overview/",
+    "searchSite": "janestreet.com/join-jane-street/position",
+    "aliases": [
+      "Jane Street Capital"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Citadel Securities",
+    "sector": "Quant Finance",
+    "url": "https://www.citadelsecurities.com/careers/open-opportunities/",
+    "searchSite": "citadelsecurities.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Citadel",
+    "sector": "Quant Finance",
+    "url": "https://www.citadel.com/careers/open-opportunities/",
+    "searchSite": "citadel.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Optiver",
+    "sector": "Quant Finance",
+    "url": "https://www.optiver.com/join-us/",
+    "searchSite": "optiver.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "IMC Trading",
+    "sector": "Quant Finance",
+    "url": "https://www.imc.com/in/search-careers",
+    "searchSite": "imc.com",
+    "aliases": [
+      "IMC"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Tower Research Capital",
+    "sector": "Quant Finance",
+    "url": "https://tower-research.com/careers/",
+    "searchSite": "tower-research.com/careers",
+    "aliases": [
+      "Tower Research"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "WorldQuant",
+    "sector": "Quant Finance",
+    "url": "https://www.worldquant.com/careers/",
+    "searchSite": "job-boards.greenhouse.io/worldquant",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "D. E. Shaw",
+    "sector": "Quant Finance",
+    "url": "https://www.deshawindia.com/careers",
+    "searchSite": "deshawindia.com/careers",
+    "aliases": [
+      "D E Shaw",
+      "D. E. Shaw India",
+      "DE Shaw"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Graviton Research Capital",
+    "sector": "Quant Finance",
+    "url": "https://www.gravitontrading.com/careers",
+    "searchSite": "job-boards.greenhouse.io/gravitonresearchcapital",
+    "aliases": [
+      "Graviton Research Capital LLP",
+      "Graviton"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "AlphaGrep",
+    "sector": "Quant Finance",
+    "url": "https://alpha-grep.com/career/",
+    "searchSite": "job-boards.greenhouse.io/alphagrepsecurities",
+    "aliases": [
+      "AlphaGrep Securities"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Quadeye",
+    "sector": "Quant Finance",
+    "url": "https://www.quadeye.com/jobs",
+    "searchSite": "career.quadeye.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Two Sigma",
+    "sector": "Quant Finance",
+    "url": "https://www.twosigma.com/careers/",
+    "searchSite": "twosigma.com/careers",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Jump Trading",
+    "sector": "Quant Finance",
+    "url": "https://www.jumptrading.com/hr/overview",
+    "searchSite": "jumptrading.com/hr",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "DRW",
+    "sector": "Quant Finance",
+    "url": "https://job-boards.greenhouse.io/drweng",
+    "searchSite": "job-boards.greenhouse.io/drweng",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Susquehanna International Group",
+    "sector": "Quant Finance",
+    "url": "https://sig.com/careers/quant/",
+    "searchSite": "careers.sig.com",
+    "aliases": [
+      "SIG",
+      "Susquehanna"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Millennium Management",
+    "sector": "Quant Finance",
+    "url": "https://career.mlp.com/careers",
+    "searchSite": "career.mlp.com",
+    "aliases": [
+      "Millennium"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Point72",
+    "sector": "Quant Finance",
+    "url": "https://careers.point72.com/",
+    "searchSite": "careers.point72.com",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "AQR Capital Management",
+    "sector": "Quant Finance",
+    "url": "https://careers.aqr.com/",
+    "searchSite": "careers.aqr.com",
+    "aliases": [
+      "AQR"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Qube Research & Technologies",
+    "sector": "Quant Finance",
+    "url": "https://job-boards.greenhouse.io/quberesearchandtechnologies",
+    "searchSite": "job-boards.greenhouse.io/quberesearchandtechnologies",
+    "aliases": [
+      "QRT"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "NK Securities Research",
+    "sector": "Quant Finance",
+    "url": "https://job-boards.greenhouse.io/nksecuritiesresearch",
+    "searchSite": "job-boards.greenhouse.io/nksecuritiesresearch",
+    "aliases": [],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  },
+  {
+    "name": "Greenland Investment Management",
+    "sector": "Quant Finance",
+    "url": "https://job-boards.greenhouse.io/greenlandinvestmentmanagement",
+    "searchSite": "job-boards.greenhouse.io/greenlandinvestmentmanagement",
+    "aliases": [
+      "Greenland IM"
+    ],
+    "coverage": "Official careers portal · targeted search",
+    "checked": "2026-12-29"
+  }
+]
