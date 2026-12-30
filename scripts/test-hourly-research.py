@@ -124,4 +124,34 @@ class Tests(unittest.TestCase):
         with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',side_effect=[first,second]) as req,patch.object(r.time,'sleep'):
             rows,complete,note,pages,n=r.portal(c)
         self.assertEqual(len(rows),1);self.assertEqual(req.call_args.args[0],'https://example.com/jobs')
+    def test_fixed_term_and_part_time_internships(self):
+        c={'name':'Some firm','sector':'AI'}
+        self.assertEqual(r.job(c,'Software Engineering Intern','India','https://example.com/jobs/42',employment='Temporary Part-time')['type'],'Internship')
+        self.assertIsNone(r.job(c,'Software Engineer','India','https://example.com/jobs/43',employment='Temporary Part-time'))
+    def test_devpost_new_tag_and_pagination(self):
+        jobs=[{'title':'Open developer challenge','url':'https://a.devpost.com/','themes':[{'name':'Web'}],'open_state':'open'}]
+        other=[{'title':'FinTech Challenge','url':'https://b.devpost.com/','themes':[{'name':'Finance'}],'open_state':'upcoming'}]
+        with patch.object(r,'request',side_effect=[{'hackathons':jobs,'meta':{'total_count':2}},{'hackathons':other,'meta':{'total_count':2}}]):
+            rows,complete=r.devpost()
+        self.assertTrue(complete);self.assertEqual(len(rows),2);self.assertIn('Computer Science',rows[0]['domains']);self.assertIn('Finance',rows[1]['domains'])
+    def test_devfolio_event_cards(self):
+        page='<main><article><a href="https://open-hack.devfolio.co/">Open Hack</a>Hackathon Theme No Restrictions Online Open Starts 10/01/27 Apply now</article><article><a href="https://closed-hack.devfolio.co/">Closed Hack</a>Hackathon Theme AI Offline Closed Starts 10/01/27</article></main>'
+        with patch.object(r,'public_request',return_value=page),patch.object(r,'NOW',r.dt.datetime(2026,12,31,tzinfo=r.dt.timezone.utc)):
+            rows,complete=r.devfolio()
+        self.assertFalse(complete);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['domains'],['Computer Science'])
+    def test_old_snapshot_does_not_claim_freshness(self):
+        checked='2026-12-29T00:00:00+00:00'
+        with patch.object(r,'NOW',r.dt.datetime(2026,12,31,tzinfo=r.dt.timezone.utc)):
+            old=r.legacy_rows({'opportunities':[]})
+            self.assertTrue(all(x['legacy'] and 'not yet reverified' in x['verification'] for x in old))
+            self.assertGreater(len(old),50)
+            self.assertIn('Internship',{x['type'] for x in old})
+            self.assertIn('Hackathon',{x['type'] for x in old})
+        with patch.object(r,'NOW',r.dt.datetime(2027,2,28,tzinfo=r.dt.timezone.utc)):
+            self.assertEqual(r.legacy_rows({'legacyImported':True,'opportunities':[dict(url='https://example.com/jobs/1',legacy=True,checkedAt=checked)]}),[])
+    def test_unstop_closed_and_open_cards(self):
+        page='<main><article><a href="/internships/ai-engineer-intern-123">AI Engineer Intern</a>India 10 days left</article><article><a href="/internships/finance-intern-456">Finance Intern</a>India Applications closed</article></main>'
+        with patch.object(r,'public_request',return_value=page):
+            rows,complete=r.unstop('Internship')
+        self.assertFalse(complete);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['type'],'Internship')
 if __name__=='__main__':unittest.main(verbosity=2)

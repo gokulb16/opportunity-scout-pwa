@@ -11,7 +11,7 @@ OUT=ROOT/'generated/snapshot.json'
 EMPLOYERS=json.loads((ROOT/'worker/employers.json').read_text())
 FIELDS=['Computer Science','AI','FinTech','Finance','Quant Finance']
 TOPICS=[['software-engineering','web-development','cybersecurity','database','cloud-native','developer-tools'],['machine-learning','artificial-intelligence','large-language-models','deep-learning','computer-vision','data-science'],['fintech','payments','open-banking','payment-processing','banking','financial-technology'],['finance','accounting','personal-finance','financial-analysis','budgeting','financial-data'],['quantitative-finance','algorithmic-trading','backtesting','quantitative-trading','portfolio-optimization','financial-engineering']]
-PATTERNS=[r'\b(software|developer|programming|computer science|full.?stack|front.?end|back.?end|cyber.?security|cloud|devops|data engineer|database|sre|site reliability|coding|information technology|systems engineer|backend|frontend|python|java|javascript|typescript|c\+\+|techops|data architect|platform engineer|security engineer|sap abap|sap ariba|core tech|technology infrastructure|network engineer)\b',r'\b(ai|ml|llm|machine learning|artificial intelligence|deep learning|data scien\w*|computer vision|natural language processing|generative ai)\b',r'\b(fin.?tech|digital payments?|open banking|financial technology|payment processing|digital lending|blockchain|defi)\b',r'\b(finance|financial|investment|accounting|credit risk|risk analyst|private credit|financial planning|financial operations|p&l reporting|treasury|banking|audit|portfolio manager|trader|trading|capital markets|actuarial|underwriting)\b',r'\b(quant(?:itative)?(?: research| trading| developer| finance| analyst| engineer| strategist)?|algorithmic trading|systematic trading|market making|financial engineering|statistical arbitrage|backtesting|hft)\b']
+PATTERNS=[r'\b(software|sde|developer|programming|computer science|web development|information security|cyber security|android development|app development|full.?stack|front.?end|back.?end|cyber.?security|cloud|devops|data engineer|database|sre|site reliability|coding|information technology|systems engineer|backend|frontend|python|java|javascript|typescript|c\+\+|techops|data architect|platform engineer|security engineer|sap abap|sap ariba|core tech|technology infrastructure|network engineer)\b',r'\b(ai|ml|llm|machine learning|artificial intelligence|deep learning|data scien\w*|computer vision|natural language processing|generative ai)\b',r'\b(fin.?tech|financial tech|digital payments?|open banking|financial technology|payment processing|digital lending|blockchain|defi)\b',r'\b(finance|financial|investment|accounting|accounts|credit risk|risk analyst|private credit|financial planning|financial operations|p&l reporting|treasury|banking|audit|portfolio manager|trader|trading|capital markets|actuarial|underwriting)\b',r'\b(quant(?:itative)?(?: research| trading| developer| finance| analyst| engineer| strategist)?|algorithmic trading|systematic trading|market making|financial engineering|statistical arbitrage|backtesting|hft)\b']
 INDIA=re.compile(r'\b(india|bengaluru|bangalore|chennai|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|coimbatore|kolkata|ahmedabad|jaipur|kochi|trivandrum|thiruvananthapuram|indore|remote worldwide|worldwide|anywhere|global remote)\b',re.I)
 LICENSES=re.compile(r'^(MIT|Apache-2\.0|BSD-[23]-Clause|GPL-[23]\.0(?:-only|-or-later)?|AGPL-3\.0(?:-only|-or-later)?|LGPL-[23](?:\.1|\.0)?(?:-only|-or-later)?|MPL-2\.0|ISC|Unlicense|EPL-[12]\.0|BSL-1\.0|0BSD|Zlib|Artistic-2\.0)$',re.I)
 # Known public employer ATS boards; official portals are still checked for all others.
@@ -117,8 +117,11 @@ def domains(title,details=''):
     return [f for f,p in zip(FIELDS,PATTERNS) if re.search(p,title+' '+details,re.I)]
 def date_ok(d):
     if not d:return True
-    try:return dt.datetime.fromisoformat(str(d).replace('Z','+00:00')).date()>=NOW.date()
+    try:
+        value=dt.datetime.fromisoformat(str(d).replace('Z','+00:00'))
+        return value>=NOW if value.tzinfo is not None and len(str(d))>10 else value.date()>=NOW.date()
     except Exception:return True
+INTERN=re.compile(r'\b(interns?|internships?|co[ -]?op|working student|apprenticeship)\b',re.I)
 def level(title):return 'Entry level' if re.search(r'\b(intern(ship)?|graduate|junior|trainee|entry.level|fresher)\b',title,re.I) else 'Check experience requirements'
 def job(company,title,loc,url,desc='',employment='',department='',source='Official company careers',deadline='',mode=''):
     title=clean(title,220);loc=clean(loc,220);url=urlsafe(url)
@@ -129,14 +132,18 @@ def job(company,title,loc,url,desc='',employment='',department='',source='Offici
     if not title or not url or not tags or not INDIA.search(loc) or not date_ok(deadline):return None
     if company.get('sector')=='Quant Finance' and 'Quant Finance' not in tags:tags.append('Quant Finance')
     if company.get('sector')=='FinTech' and 'FinTech' not in tags:tags.append('FinTech')
-    if re.search(r'part.?time|contractor|temporary|freelance',employment+' '+title,re.I):return None
-    typ='Internship' if re.search(r'\bintern(ship)?\b',title+' '+employment,re.I) else 'Full-time'
+    typ='Internship' if INTERN.search(title+' '+employment) else 'Full-time'
+    if typ=='Full-time' and re.search(r'part.?time|contractor|temporary|freelance',employment+' '+title,re.I):return None
     verification='Public current vacancy feed; '
     if typ=='Full-time' and not re.search(r'full.?time|permanent|regular',employment,re.I):verification+='employment type unconfirmed'
     else:verification+='confirm requirements on source'
     return dict(title=title,organization=company['name'],type=typ,domains=tags,source=source,url=url,location=loc,mode=mode or ('Remote' if 'remote' in loc.lower() else 'Hybrid' if 'hybrid' in loc.lower() else 'Unspecified'),deadline=deadline if date_ok(deadline) else '',eventDate='',reward='',skills=[],summary=clean(desc,250),eligibility='Confirm location, employment type and experience on the official posting.',level=level(title),checkedAt=AT,verification=verification)
 def canonical_job_url(url):
     u=up.urlsplit(url)
+    if u.hostname and (u.hostname.endswith('.devfolio.co') or u.hostname.endswith('.devpost.com')) and u.path.rstrip('/') in ('','/overview'):
+        return up.urlunsplit((u.scheme,u.netloc,'','',''))
+    if u.hostname in ('unstop.com','api.unstop.com','www.unstop.com') and re.search(r'/(?:hackathons|competitions|internships)/[^/]+-\d+(?:/amp)?/?$',u.path):
+        return up.urlunsplit((u.scheme,'unstop.com',u.path.rstrip('/').removesuffix('/amp'),'',''))
     if (u.hostname in ('careers.cognizant.com','jobs.sap.com','careers.servicenow.com') and re.search(r'/jobs/(?:jbr)?\d{5,}/',u.path,re.I)) or (u.hostname=='careers.aqr.com' and re.search(r'/jobs/.+/\d{5,}/?$',u.path)):
         return up.urlunsplit((u.scheme,u.netloc,u.path.rstrip('/'),'',''))
     if (u.hostname=='www.google.com' and re.match(r'/about/careers/applications/jobs/results/\d{8,}-',u.path)) or (u.hostname=='jobs.apple.com' and re.match(r'/[a-z-]+/details/\d+',u.path)) or (u.hostname=='www.deshawindia.com' and re.fullmatch(r'/careers/[\w-]+-\d{3,}/?',u.path)):
@@ -624,24 +631,171 @@ def employer(c):
     rows=list(compact(rows).values())
     state='complete' if complete else 'partial' if accessible else 'not_checked' if any('Run time budget reached' in n for n in notes) else 'unavailable'
     return rows,dict(name=c['name'],status=state,pages=pages,found=len(rows) if accessible else None,imported=len(rows) if accessible else None,notes='; '.join(notes)[:650],verifiedResponse=had_response,attemptedAt=attempted,successfulAt=dt.datetime.now(dt.timezone.utc).isoformat() if had_response else None)
+def hack_tags(title,details):
+    tags=domains(title,details)
+    if re.search(r'\b(web|mobile|open ended|no restrictions|beginner friendly|coding|software development)\b',details,re.I) and 'Computer Science' not in tags:tags.append('Computer Science')
+    return tags
+def event_row(title,organization,url,source,tags,location,mode,deadline='',event='',reward='',verification='Public event listing; confirm registration and eligibility.'):
+    return dict(title=clean(title,220),organization=clean(organization,180),type='Hackathon',domains=tags,source=source,url=urlsafe(url),location=location,mode=mode,deadline=deadline,eventDate=event,reward=clean(reward,150),skills=[],summary='Check the challenge details, team rules and application deadline on the event page.',eligibility='Confirm eligibility and registration on the official event page.',level='Open to builders',checkedAt=AT,verification=verification)
 def devpost():
-    rows=[];page=1
+    rows=[];page=1;seen=set()
     while True:
         budget()
-        d=request(f'https://devpost.com/api/hackathons?status[]=open&challenge_type[]=online&page={page}')
+        try:d=request(f'https://devpost.com/api/hackathons?status[]=open&status[]=upcoming&challenge_type[]=online&page={page}')
+        except Exception:
+            if page>1:return rows,False
+            raise
         jobs=d.get('hackathons')
         if not isinstance(jobs,list):raise ValueError('Unexpected Devpost response')
+        before=len(seen)
         for j in jobs:
-            title=clean(j.get('title'));themes=' '.join(str(x.get('name','') if isinstance(x,dict) else x) for x in j.get('themes',[]));tags=domains(title,themes)
-            url=urlsafe(j.get('url'));state=str(j.get('open_state',''))
-            if not title or not url or not tags or (state and state not in ('open','upcoming')):continue
-            rows.append(dict(title=title,organization=clean(j.get('organization_name') or 'Devpost organizer'),type='Hackathon',domains=tags,source='Devpost',url=url,location='Online · verify India eligibility',mode='Remote',deadline='',eventDate='',reward=clean(j.get('prize_amount'),150),skills=[],summary='Online challenge; confirm rules and submission deadline on the event page.',eligibility='Check organizer location and eligibility rules before registering.',level='Open to builders',checkedAt=AT,verification='Current public Devpost listing; India eligibility not confirmed'))
+            title=clean(j.get('title'));themes=' '.join(str(x.get('name','') if isinstance(x,dict) else x) for x in j.get('themes',[]));tags=hack_tags(title,themes)
+            url=urlsafe(j.get('url'));state=str(j.get('open_state','')).lower()
+            if not url or url in seen:continue
+            seen.add(url)
+            if not title or not tags or (state and state not in ('open','upcoming')):continue
+            if j.get('invite_only') or j.get('is_invite_only'):continue
+            rows.append(event_row(title,j.get('organization_name') or 'Devpost organizer',url,'Devpost',tags,'Online · verify India eligibility','Remote',reward=j.get('prize_amount'),verification='Public Devpost '+(state or 'event')+' listing; India eligibility not confirmed'))
         count=(d.get('meta') or {}).get('total_count')
-        if not jobs or (isinstance(count,int) and page*len(jobs)>=count):return rows,True
-        if len(jobs)<10:return rows,True
-        # Respect the independent collector time budget, keep partial results.
-        if page>=4 or time.monotonic()-START>LIMIT-15:return rows,False
+        if not jobs or (isinstance(count,int) and len(seen)>=count):return rows,True
+        if len(seen)==before:return rows,False
+        if len(jobs)<10 and not isinstance(count,int):return rows,True
+        if page>=10 or time.monotonic()-START>LIMIT-15:return rows,False
         page+=1
+
+def event_card(a,valid_link):
+    """Pick the smallest per-listing ancestor, not a whole directory."""
+    node=a
+    while node.parent is not None:
+        parent=node.parent; todo=[parent]; urls=set()
+        while todo:
+            e=todo.pop()
+            if e.tag=='a' and valid_link(e.attrs.get('href','')):urls.add(e.attrs['href'].rstrip('/'))
+            todo.extend(e.children)
+        if len(urls)>1 or len(parent.text())>2200:break
+        node=parent
+    return clean(node.text(),2200)
+def devfolio():
+    url='https://devfolio.co/hackathons'
+    page=public_request(url,False);parser=ListingHTML();parser.feed(page);rows=[]
+    def valid(h):
+        u=up.urlsplit(up.urljoin(url,h))
+        return bool(u.hostname and u.hostname.endswith('.devfolio.co') and u.hostname not in ('assets.devfolio.co','guide.devfolio.co','status.devfolio.co','blog.devfolio.co','www.devfolio.co') and u.path in ('','/','/overview'))
+    for a in parser.anchors:
+        href=a.attrs.get('href','')
+        if not valid(href):continue
+        title=anchor_title(a);card=event_card(a,valid)
+        if not title or not re.search(r'\bHackathon\b',card,re.I) or not re.search(r'\bOpen\b.*?Apply now',card,re.I):continue
+        if re.search(r'\b(?:Upcoming|Closed|Ended)\b',card,re.I):continue
+        tags=hack_tags(title,card)
+        if not tags:continue
+        date='';m=re.search(r'Starts\s+(\d{2})/(\d{2})/(\d{2,4})',card,re.I)
+        if m:
+            day,month,year=map(int,m.groups())
+            try:date=dt.date(year+2000 if year<100 else year,month,day).isoformat()
+            except ValueError:continue
+            if not date_ok(date):continue
+        mode='Remote' if re.search(r'\bOnline\b',card,re.I) else 'Unspecified'
+        rows.append(event_row(title,'Devfolio organizer',up.urljoin(url,href),'Devfolio',tags,'Online · check eligibility' if mode=='Remote' else 'Check event location and India eligibility',mode,event=date,verification='Devfolio open application card; confirm country, registration deadline and venue'))
+    return list(compact(rows).values()),False
+
+def unstop(kind):
+    # Public filtered directory only. If it requires JavaScript, login, or
+    # blocks crawlers, report unavailable/partial rather than fake listings.
+    url='https://unstop.com/hackathons?oppstatus=open' if kind=='Hackathon' else 'https://unstop.com/internship?oppstatus=open&quickApply=true'
+    page=public_request(url,False);parser=ListingHTML();parser.feed(page);rows=[]
+    def valid(h):
+        u=up.urlsplit(up.urljoin(url,h));return u.hostname in ('unstop.com','api.unstop.com','www.unstop.com') and bool(re.search(r'/(?:hackathons|competitions|internships)/[^/]+-\d+(?:/amp)?/?$',u.path))
+    for a in parser.anchors:
+        href=a.attrs.get('href','')
+        if not valid(href):continue
+        link=up.urljoin(url,href);path=up.urlsplit(link).path
+        if (kind=='Internship')!=path.startswith('/internships/'):continue
+        title=anchor_title(a);card=event_card(a,valid)
+        if not title or not re.search(r'\b(?:\d+\s+(?:days?|hours?|months?)\s+left|apply now|register now)\b',card,re.I):continue
+        if re.search(r'registrations? closed|applications? closed|expired',card,re.I):continue
+        tags=hack_tags(title,card) if kind=='Hackathon' else domains(title)
+        if not tags:continue
+        if kind=='Hackathon':
+            rows.append(event_row(title,'Unstop organizer',link,'Unstop',tags,'India or online · confirm eligibility','Remote' if re.search(r'\bOnline\b',card,re.I) else 'Unspecified',verification='Public Unstop directory; confirm registration deadline and eligibility'))
+        else:
+            # No overseas openings are inferred from a platform name alone.
+            loc='India' if INDIA.search(card) else ''
+            if not loc:continue
+            r=job({'name':'Unstop employer'},title,loc,link,employment='Internship',department=' '.join(tags),source='Unstop')
+            if r:r['verification']='Public Unstop internship directory; confirm employer and deadline';rows.append(r)
+    if not rows and re.search(r'cookies disabled|your browser does not support javascript|please wait',page,re.I):raise ValueError('Public directory did not expose listing cards')
+    return list(compact(rows).values()),False
+
+def wellfound_internships():
+    # Public, indexed role directory. Never request private search endpoints.
+    url='https://wellfound.com/role/l/software-engineer/india'
+    page=public_request(url,False);parser=ListingHTML();parser.feed(page);rows=[]
+    for j in structured(page):
+        if 'JobPosting' not in [j.get('@type')] and not (isinstance(j.get('@type'),list) and 'JobPosting' in j['@type']):continue
+        if not INTERN.search(str(j.get('title',''))+' '+str(j.get('employmentType',''))):continue
+        org=j.get('hiringOrganization') or {};name=org.get('name') if isinstance(org,dict) else ''
+        if not name or not j.get('url'):continue
+        link=up.urljoin(url,j['url'])
+        if not same_host(url,link):continue
+        x=job({'name':name},j.get('title'),locations(j.get('jobLocation'))+' '+locations(j.get('applicantLocationRequirements')),link,employment='Internship',source='Wellfound',deadline=j.get('validThrough',''))
+        if x:rows.append(x)
+    def valid(h):
+        u=up.urlsplit(up.urljoin(url,h))
+        return u.hostname=='wellfound.com' and bool(re.match(r'/jobs/\d+-',u.path))
+    for a in parser.anchors:
+        href=a.attrs.get('href','')
+        if not valid(href):continue
+        title=anchor_title(a);card=event_card(a,valid)
+        if not title or not INTERN.search(title) or not INDIA.search(card) or not re.search(r'apply|posted|reposted|\b(?:day|week|month)s? ago\b',card,re.I):continue
+        if re.search(r'no longer accepting|job closed|expired',card,re.I):continue
+        links=[x for x in parser.anchors if x.parent is a.parent and re.search(r'/company/',x.attrs.get('href',''))]
+        name=anchor_title(links[0]) if links else 'Wellfound employer'
+        x=job({'name':name},title,'India/eligible remote · confirm posting',up.urljoin(url,href),employment='Internship',source='Wellfound')
+        if x:x['verification']='Public Wellfound India listing; confirm exact employer and location';rows.append(x)
+    return list(compact(rows).values()),False
+
+def lever_internships():
+    rows=[];failures=0
+    # Public, documented Lever postings API, previously discovered employers.
+    for slug,name in [('Wayground','Wayground'),('trackmind','Trackmind'),('weekdayworks','Weekday')]:
+        try:
+            jobs=request(f'https://api.lever.co/v0/postings/{slug}?mode=json')
+            if not isinstance(jobs,list):raise ValueError('Unexpected Lever response')
+            for j in jobs:
+                cats=j.get('categories') or {};emp=cats.get('commitment','')
+                if not INTERN.search(str(j.get('text',''))+' '+emp):continue
+                x=job({'name':name},j.get('text'),cats.get('location'),j.get('hostedUrl'),j.get('descriptionPlain'),emp,cats.get('team',''),'Lever careers')
+                if x:rows.append(x)
+        except Exception:failures+=1
+    if failures==3:raise ValueError('No public Lever board available')
+    return rows,not failures
+
+def legacy_rows(previous):
+    """Import only public listings, preserve original check dates and expire cache."""
+    old=previous.get('opportunities',[])
+    if not previous.get('legacyImported'):
+        file=ROOT/'worker/legacy-opportunities.json'
+        if file.exists():
+            for r in json.loads(file.read_text()):
+                if r.get('type') not in ('Hackathon','Internship') or not urlsafe(r.get('url')):continue
+                r['checkedAt']=r.get('checkedAt') or ''
+                r['verification']='Earlier dashboard listing; not yet reverified by independent collector. Confirm before applying.'
+                r['legacy']=True
+                old.append(r)
+    kept=[]
+    for r in old:
+        if r.get('legacy'):
+            if not date_ok(r.get('deadline') or r.get('eventDate')):continue
+            try:
+                checked=dt.datetime.fromisoformat(r['checkedAt'].replace('Z','+00:00'))
+                # Dated listings expire at their published deadline, or after
+                # 30 days without a fresh observation; undated listings after 7.
+                days=30 if r.get('deadline') or r.get('eventDate') else 7
+                if checked < NOW-dt.timedelta(days=days):continue
+            except Exception:continue
+        kept.append(r)
+    return kept
 def hack2skill():
     url='https://hack2skill.com/hackathons-listing/'
     if not robots_allowed(url):raise ValueError('Public portal access/robots restriction')
@@ -704,10 +858,11 @@ def main():
     all_jobs=[];all_projects=[];coverage=[];outcomes=[];project_outcomes=[]
     workers=min(32,len(EMPLOYERS));slot=int(NOW.timestamp()//3600)
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
+        hack=pool.submit(devpost)
+        extra={'Devfolio':pool.submit(devfolio),'Unstop hackathons':pool.submit(unstop,'Hackathon'),'Unstop internships':pool.submit(unstop,'Internship'),'Lever internships':pool.submit(lever_internships),'Wellfound internships':pool.submit(wellfound_internships),'Hack2skill':pool.submit(hack2skill)}
         futures={pool.submit(employer,c):c for c in EMPLOYERS}
         p_futures={pool.submit(github_search,field,topics[slot%len(topics)],i):(field,topics[slot%len(topics)]) for i,(field,topics) in enumerate(zip(FIELDS,TOPICS))}
-        hack=pool.submit(devpost)
-        other={'Hack2skill':pool.submit(hack2skill)}
+        other=extra
         # Remotive asks public API users to avoid requests more often than every six hours.
         remotive_checked=previous.get('remotiveCheckedAt','')
         if not remotive_checked or remotive_checked<(NOW-dt.timedelta(hours=6)).isoformat():
@@ -742,10 +897,11 @@ def main():
     for c in coverage:outcomes.append(dict(source=c['name']+' careers',status='ok' if c['status']=='complete' else c['status'],count=c['found'] or 0,detail=c['notes']))
     all_jobs=list(compact(all_jobs).values())
     complete={c['name'] for c in coverage if c['status']=='complete'}
-    old=previous.get('opportunities',[])
+    old=legacy_rows(previous)
     finished_sources={x['source'] for x in outcomes if x['status']=='ok' and x['source'] in ('Devpost','Remotive')}
-    old=[x for x in old if x.get('source') not in finished_sources]
-    jobs=merge(old,all_jobs,complete)
+    old=[x for x in old if x.get('legacy') or x.get('source') not in finished_sources]
+    imported=[x for x in old if x.get('legacy')]
+    jobs=list(compact([*imported,*merge([x for x in old if not x.get('legacy')],all_jobs,complete)]).values())
     # Preserve cached sources on failures. Expired or unverified old records aren't described as freshly verified.
     projects=compact(previous.get('projects',[]))
     for x in all_projects:
@@ -755,7 +911,7 @@ def main():
     # Keep a 30-day rolling discovery cache; don't imply old projects are still open.
     cutoff=(NOW-dt.timedelta(days=30)).isoformat()
     projects=[x for x in projects.values() if x.get('checkedAt','')>=cutoff]
-    payload=dict(version=1,generatedAt=AT,remotiveCheckedAt=remotive_checked,opportunities=sorted(jobs,key=lambda x:x['url']),projects=sorted(projects,key=lambda x:x['url']),coverage=dict(runId=os.getenv('GITHUB_RUN_ID',AT),phase='finished',startedAt=AT,updatedAt=AT,companies=coverage),run=dict(at=AT,outcomes=outcomes,total=len(all_jobs),successful=any(x['status'] in ('ok','partial') for x in outcomes)),projectRun=dict(at=AT,outcomes=project_outcomes,total=len(compact(all_projects)),successful=any(x['status']!='unavailable' for x in project_outcomes)))
+    payload=dict(version=1,legacyImported=True,generatedAt=AT,remotiveCheckedAt=remotive_checked,opportunities=sorted(jobs,key=lambda x:x['url']),projects=sorted(projects,key=lambda x:x['url']),coverage=dict(runId=os.getenv('GITHUB_RUN_ID',AT),phase='finished',startedAt=AT,updatedAt=AT,companies=coverage),run=dict(at=AT,outcomes=outcomes,total=len(all_jobs),successful=any(x['status'] in ('ok','partial') for x in outcomes)),projectRun=dict(at=AT,outcomes=project_outcomes,total=len(compact(all_projects)),successful=any(x['status']!='unavailable' for x in project_outcomes)))
     OUT.parent.mkdir(parents=True,exist_ok=True);tmp=OUT.with_suffix('.tmp');tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n');tmp.replace(OUT)
     print(json.dumps({'companies':len(coverage),'coverage':{s:sum(c['status']==s for c in coverage) for s in ['complete','partial','unavailable','not_checked']},'opportunities':len(jobs),'projects':len(projects),'newly_observed':len(all_jobs),'github_observed':len(compact(all_projects))}))
 if __name__=='__main__': main()
