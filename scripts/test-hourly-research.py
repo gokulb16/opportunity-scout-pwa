@@ -101,4 +101,27 @@ class Tests(unittest.TestCase):
         root='https://www.google.com/about/careers/applications/jobs/results/110424017793360582-staff-software-engineer-search'
         rows=r.compact([{'url':root+'?location=India&page=1'},{'url':root+'?location=India&page=3'}])
         self.assertEqual(list(rows),[root])
+    def test_sap_public_page_buttons(self):
+        c={'name':'SAP','sector':'Computer Science','url':'https://jobs.sap.com/en/jobs/?country=India&page=1&pagesize=20'}
+        first='<div><a href="/en/jobs/744000169358379/associate-platform-engineering">Platform Engineer</a><span class="job-location">Bangalore, India</span></div><p>Previous Page 1 of 2 Next</p>'
+        second='<div><a href="/en/jobs/744000169358380/ai-engineer">AI Engineer</a><span class="job-location">Bengaluru, India</span></div><p>Previous Page 2 of 2 Next</p>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',side_effect=[first,second]) as req,patch.object(r.time,'sleep'):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertEqual(len(rows),2);self.assertIn('page=2',req.call_args.args[0]);self.assertFalse(complete)
+    def test_duplicate_link_variants_in_same_card(self):
+        c={'name':'Cognizant','sector':'Computer Science','url':'https://careers.cognizant.com/india-en/jobs'}
+        page='<div><a aria-label="View job" href="/india-en/jobs/20000410020/network-engineer/?src=listing">Network Engineer</a><span class="job-location">Bengaluru, India</span><a href="/india-en/jobs/20000410020/network-engineer/">View job</a></div>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',return_value=page):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['title'],'Network Engineer');self.assertEqual(rows[0]['location'],'Bengaluru, India')
+    def test_sap_dual_board_dedup(self):
+        rows=r.compact([{'organization':'SAP','url':'https://jobs.smartrecruiters.com/SAPITBusinessSysteme/744000169358379'},{'organization':'SAP','url':'https://jobs.sap.com/en/jobs/744000169358379/associate-platform-engineering'}])
+        self.assertEqual(len(rows),1);self.assertIn('jobs.sap.com',next(iter(rows.values()))['url'])
+    def test_landing_link_discovery_only_same_host(self):
+        c={'name':'Example','sector':'AI','url':'https://example.com/careers'}
+        first='<a href="https://other.example.com/jobs">View all jobs</a><a href="/jobs">View all jobs</a>'
+        second='<div><a href="/job/123/ai-engineer">AI Engineer</a>Chennai, India</div>'
+        with patch.object(r,'robots_allowed',return_value=True),patch.object(r,'request',side_effect=[first,second]) as req,patch.object(r.time,'sleep'):
+            rows,complete,note,pages,n=r.portal(c)
+        self.assertEqual(len(rows),1);self.assertEqual(req.call_args.args[0],'https://example.com/jobs')
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -17,11 +17,11 @@ LICENSES=re.compile(r'^(MIT|Apache-2\.0|BSD-[23]-Clause|GPL-[23]\.0(?:-only|-or-
 # Known public employer ATS boards; official portals are still checked for all others.
 GH={'Razorpay':'razorpaysoftwareprivatelimited','Stripe':'stripe','OpenAI':'openai','Anthropic':'anthropic','Databricks':'databricks','WorldQuant':'worldquant','Graviton Research Capital':'gravitonresearchcapital','Point72':'point72','DRW':'drweng','Qube Research & Technologies':'quberesearchandtechnologies','NK Securities Research':'nksecuritiesresearch','Greenland Investment Management':'greenlandinvestmentmanagement','AlphaGrep':'alphagrepsecurities','IMC Trading':'imc','Jump Trading':'jumptrading','Adyen':'adyen','Optiver':'optiverus'}
 ASHBY={'OpenAI':'openai','Cohere':'cohere'}
-SMART={'ServiceNow':'servicenow','Tower Research Capital':'TowerResearchCapitalLLC'}
+SMART={'SAP':'SAPITBusinessSysteme','ServiceNow':'servicenow','Tower Research Capital':'TowerResearchCapitalLLC'}
 WORKABLE={'Hugging Face':'huggingface'}
 # These boards are independently indexed, public employer pages. Some have distinct
 # business-unit/campus boards; never infer completeness from one subsidiary board.
-PARTIAL_BOARDS={'Optiver','Adyen','Tower Research Capital','Adobe','ServiceNow','BlackRock','Salesforce','Visa','Barclays'}
+PARTIAL_BOARDS={'Optiver','Adyen','Tower Research Capital','Adobe','ServiceNow','BlackRock','Salesforce','Visa','Barclays','SAP'}
 WORKDAY={
 'Visa':('visa.wd5.myworkdayjobs.com','visa'),
 'Salesforce':('salesforce.wd12.myworkdayjobs.com','external_career_site'),
@@ -37,12 +37,15 @@ WORKDAY={
 # Verified official job-search pages (not alternate routes around refusals).
 SEARCH_PAGES={
 'Google':'https://www.google.com/about/careers/applications/jobs/results?location=India&page=1',
+'Google DeepMind':'https://www.google.com/about/careers/applications/jobs/results?company=DeepMind&page=1',
+'Cognizant':'https://careers.cognizant.com/india-en/jobs/?ccode=IN&cname=India&location=India&page=1&pagesize=10&radius=970',
+'SAP':'https://jobs.sap.com/en/jobs/?country=India&orderby=0&page=1&pagesize=20&radius=100',
 'Microsoft':'https://apply.careers.microsoft.com/careers?location=India',
 'Deloitte':'https://southasiacareers.deloitte.com/go/Deloitte-India/718244/',
 'D. E. Shaw':'https://www.deshawindia.com/careers',
 'Two Sigma':'https://careers.twosigma.com/',
 'Susquehanna International Group':'https://careers.sig.com/jobs',
-'ServiceNow':'https://careers.servicenow.com/locations/apj/india/',
+'ServiceNow':'https://careers.servicenow.com/jobs/?country=India',
 'Apple':'https://jobs.apple.com/en-in/search/?location=india-INDC',
 'Infosys':'https://career.infosys.com/jobs?companyhiringtype=IL&countrycode=IN&searchJob=.',
 'HCLTech':'https://careers.hcltech.com/go/India/9553955',
@@ -58,6 +61,8 @@ SEARCH_PAGES={
 'Zurich Insurance':'https://www.zurich.com/en/careers',
 'AXA':'https://careers.axa.com/careers-home/jobs',
 }
+# Independent, officially linked legacy board; not a route around a denied endpoint.
+SECONDARY_SEARCH_PAGES={'SAP':['https://careers.sap.com/go/India/8807201/?q=&scrollToTable=true&sortColumn=sort_title&sortDirection=asc']}
 AGENT='OpportunityScout/1.0 (public career listings; hourly)'
 TOKEN=os.getenv('GITHUB_TOKEN','')
 START=time.monotonic(); LIMIT=float(os.getenv('SCOUT_MAX_SECONDS','220'))
@@ -132,6 +137,8 @@ def job(company,title,loc,url,desc='',employment='',department='',source='Offici
     return dict(title=title,organization=company['name'],type=typ,domains=tags,source=source,url=url,location=loc,mode=mode or ('Remote' if 'remote' in loc.lower() else 'Hybrid' if 'hybrid' in loc.lower() else 'Unspecified'),deadline=deadline if date_ok(deadline) else '',eventDate='',reward='',skills=[],summary=clean(desc,250),eligibility='Confirm location, employment type and experience on the official posting.',level=level(title),checkedAt=AT,verification=verification)
 def canonical_job_url(url):
     u=up.urlsplit(url)
+    if (u.hostname in ('careers.cognizant.com','jobs.sap.com','careers.servicenow.com') and re.search(r'/jobs/(?:jbr)?\d{5,}/',u.path,re.I)) or (u.hostname=='careers.aqr.com' and re.search(r'/jobs/.+/\d{5,}/?$',u.path)):
+        return up.urlunsplit((u.scheme,u.netloc,u.path.rstrip('/'),'',''))
     if (u.hostname=='www.google.com' and re.match(r'/about/careers/applications/jobs/results/\d{8,}-',u.path)) or (u.hostname=='jobs.apple.com' and re.match(r'/[a-z-]+/details/\d+',u.path)) or (u.hostname=='www.deshawindia.com' and re.fullmatch(r'/careers/[\w-]+-\d{3,}/?',u.path)):
         return up.urlunsplit((u.scheme,u.netloc,u.path.rstrip('/'),'',''))
     return url
@@ -140,7 +147,14 @@ def compact(items):
     for row in items:
         if not row or not row.get('url'):continue
         url=canonical_job_url(row['url'])
-        results[url]={**row,'url':url}
+        # SAP's new careers portal and its linked SmartRecruiters board carry
+        # the same numeric posting ID. Prefer the most recent official record.
+        key=url
+        if row.get('organization')=='SAP':
+            u=up.urlsplit(url)
+            m=re.search(r'/(\d{12,})(?:[-/]|$)',u.path) if u.hostname in ('jobs.sap.com','jobs.smartrecruiters.com') else None
+            if m:key='sap:'+m[1]
+        results[key]={**row,'url':url}
     return results
 def greenhouse(c,slug):
     data=request(f'https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true')
@@ -349,7 +363,7 @@ def is_detail(u):
 def node_job_links(node,base):
     if node.tag=='a':
         href=urlsafe(up.urljoin(base,node.attrs.get('href','')))
-        return {href} if href and is_detail(href) else set()
+        return {canonical_job_url(href)} if href and same_host(href,base) and is_detail(href) else set()
     links=set()
     for child in node.children:
         links.update(node_job_links(child,base))
@@ -399,6 +413,29 @@ def embedded_jobs(c,page,url):
             row=job(c,title,place,href,employment=str(x.get('employmentType') or x.get('jobType') or ''),department=str(x.get('department') or ''))
             if row:rows.append(row)
     return rows,examined
+
+def anchor_title(a):
+    placeholder=re.compile(r'^(?:apply(?: now)?|view (?:job|details)|read more|learn more|see (?:full role description|details)|details|click here|open job)$',re.I)
+    vals=[clean(a.text(),230),clean(a.attrs.get('aria-label'),230),clean(a.attrs.get('title'),230)]
+    return next((v for v in vals if 4<=len(v)<=220 and not placeholder.fullmatch(v)),'')
+
+def explicit_card_field(node,kind):
+    # Public HTML attributes and field labels on a single posting card, never
+    # generic parent-page text or another posting. Return actual published text.
+    fields={'location':r'job.?location|posting.?location|location.?name|job.?city|job.?country|jobLocation|job-location',
+            'department':r'job.?department|job.?category|job.?team|department.?name|job.?function',
+            'employment':r'job.?type|employment.?type|contract.?type'}
+    todo=[node];values=[]
+    while todo:
+        child=todo.pop()
+        attrs=' '.join(str(child.attrs.get(k,'')) for k in ('class','id','itemprop','data-testid'))
+        if re.search(fields[kind],attrs,re.I):
+            val=clean(child.text(),230)
+            if val and len(val)<220:values.append(val)
+        for k,v in child.attrs.items():
+            if k.startswith('data-') and re.search(fields[kind],k,re.I) and v and len(v)<220:values.append(clean(v,220))
+        todo.extend(child.children)
+    return ', '.join(dict.fromkeys(values))[:220]
 
 # Public HTML pagination only: follow an explicit link, or an observed numeric
 # page link on the same directory. Never synthesize unseen private API calls.
@@ -471,7 +508,7 @@ def portal(c,url=None):
     if not robots_allowed(url):return [],False,'Official portal robots/access restriction; no bypass',0,0
     rows=[];pages=0;examined=0;seen=set();next_url=url;details=[];listed=set();reported_total=None;stalled=0
     # Continue beyond one search page, but keep an explicit bound and report partial.
-    page_cap=100 if c['name']=='Deloitte' else 25
+    page_cap={'Deloitte':100,'Capgemini':85,'ServiceNow':60,'Cognizant':60}.get(c['name'],25)
     while next_url and pages<page_cap and urlsafe(next_url) not in seen:
         seen.add(urlsafe(next_url))
         try:page=public_request(next_url,False)
@@ -483,41 +520,46 @@ def portal(c,url=None):
         embedded,n=embedded_jobs(c,page,next_url);rows+=embedded;examined+=n
         parser=ListingHTML();parser.feed(page)
         visible=parser.root.text()
-        total_match=re.search(r'([\d,]+)\s+(?:Result\(s\)|jobs matched)|Results\s+\d+\s*[–—-]\s*\d+\s+of\s+([\d,]+)',visible,re.I)
+        total_match=re.search(r'([\d,]+)\s+(?:Result\(s\)|jobs matched)|(?:Results\s+\d+\s*[–—-]\s*\d+|Displaying\s+\d+\s+to\s+\d+)\s+of\s+([\d,]+)',visible,re.I)
         if total_match:
             reported_total=int((total_match[1] or total_match[2]).replace(',',''))
         before=len(listed);before_rows=len(rows)
         next_candidate=next_listing_page(parser,next_url,seen)
         for a in parser.anchors:
-            href=urlsafe(up.urljoin(next_url,a.attrs.get('href','')))
+            href=canonical_job_url(urlsafe(up.urljoin(next_url,a.attrs.get('href',''))))
             if not href or href==urlsafe(next_url) or not same_host(href,next_url):continue
             if not is_detail(href) or href in seen or href in listed:continue
-            title=clean(a.attrs.get('aria-label') or a.text() or a.attrs.get('title'),230)
+            title=anchor_title(a)
             if c['name']=='D. E. Shaw':
                 title=re.split(r':\s+(?:We |The |Our |Are |As |This )',title,maxsplit=1,flags=re.I)[0]
             if title.lower() in ('apply','apply now','view job','read more','learn more','view details','details'):continue
-            if not title or len(title)<4 or len(title)>190:continue
+            if not title or len(title)<4 or len(title)>220:continue
             listed.add(href)
-            if not domains(title):continue
+            # Check the smallest single-job card; explicit department may be the only field that identifies the domain.
             # Use the smallest single-job card. Higher-level list containers cannot
             # lend a location to a different vacancy.
-            node=a;match=None
-            for _ in range(7):
+            node=a;match=None;department='';employment=''
+            for _ in range(8):
                 if not node or node.tag in ('body','main','html',''):break
                 content=clean(node.text(),1100)
                 if len(content)>1000:break
-                candidate=content
+                # A location or department may be a sibling span in the vacancy row.
+                if node_job_links(node,next_url)!={href}:break
+                department=explicit_card_field(node,'department') or department
+                employment=explicit_card_field(node,'employment') or employment
+                explicit=explicit_card_field(node,'location')
+                candidate=explicit or content
                 if re.search(r'(?:,|\s)IN(?:\s|$)',candidate):candidate+=' India'
                 if c['name']=='D. E. Shaw':
                     for code,city in [('HYD','Hyderabad'),('BLR','Bengaluru'),('GGM','Gurugram')]:
                         if re.search(r'(?<![A-Z])'+code+r'(?![A-Z])',candidate):candidate+=' '+city
                 matches=list(dict.fromkeys(x.group(0) for x in INDIA.finditer(candidate)))
-                if matches and node_job_links(node,next_url)=={href}:match=', '.join(matches);break
+                if matches:match=explicit if explicit and INDIA.search(explicit) else ', '.join(matches);break
                 node=node.parent
             if match:
-                row=job(c,title,match,href)
+                row=job(c,title,match,href,employment=employment,department=department)
                 if row:row['verification']='Official public listing card; confirm location, type and requirements on job page';rows.append(row);examined+=1
-            elif INDIA.search(up.unquote(href)) or c['name']=='D. E. Shaw':
+            elif domains(title,department) and (INDIA.search(up.unquote(href)) or c['name']=='D. E. Shaw'):
                 details.append(href)
         # Apple's public India search has a numbered page parameter even where
         # its pagination buttons don't have an href. Require a current result
@@ -527,8 +569,20 @@ def portal(c,url=None):
             if part.hostname=='jobs.apple.com' and q.get('location')=='india-INDC' and re.fullmatch(r'/en-in/search/?',part.path):
                 q['page']=str(int(q.get('page','1'))+1)
                 next_candidate=up.urlunsplit((part.scheme,part.netloc,part.path,up.urlencode(q),''))
+        if c['name']=='SAP' and len(listed)>before:
+            part=up.urlsplit(next_url);q=dict(up.parse_qsl(part.query))
+            m=re.search(r'Page\s+(\d+)\s+of\s+(\d+)',visible,re.I)
+            if part.hostname=='jobs.sap.com' and re.fullmatch(r'/en/jobs/?',part.path) and m and q.get('page')==m[1] and int(m[1])<int(m[2]):
+                q['page']=str(int(m[1])+1)
+                next_candidate=up.urlunsplit((part.scheme,part.netloc,part.path,up.urlencode(q),''))
         stalled=stalled+1 if len(listed)==before and len(rows)==before_rows and not parsed and not embedded else 0
         if stalled>=3:break
+        if pages==1 and not listed and not rows and not next_candidate:
+            for a in parser.anchors:
+                link=urlsafe(up.urljoin(next_url,a.attrs.get('href','')))
+                label=clean(a.text() or a.attrs.get('aria-label'),120)
+                if link and link not in seen and same_host(link,next_url) and not is_detail(link) and re.search(r'/jobs|/careers|/search|/open-roles|/vacancies',up.urlsplit(link).path,re.I) and re.fullmatch(r'(?:view|browse|see|explore|search|find)(?: all)?(?: open| available| current)? (?:jobs|roles|positions|vacancies|opportunities)(?: in India)?',label,re.I):
+                    next_candidate=link;break
         next_url=next_candidate
         if next_url:time.sleep(1 if c['name']=='Deloitte' else .5)
     # Only use job URLs explicitly published by an allowed public sitemap; verify
@@ -545,6 +599,7 @@ def portal(c,url=None):
             if e.code in (403,429):break
         except Exception:continue
     total_note=f' of {reported_total} portal-reported postings' if reported_total is not None else ''
+    if reported_total and len(listed)==reported_total and not next_url:total_note+=' (reported directory enumerated)'
     return list(compact(rows).values()),False,f'Official portal reached; {pages} pages, {len(listed)} distinct vacancy links{total_note}, {examined} structured/listed records examined; completeness not established',pages,examined
 def employer(c):
     notes=[];rows=[];complete=False;pages=0;accessible=False;had_response=False;attempted=dt.datetime.now(dt.timezone.utc).isoformat()
@@ -560,11 +615,12 @@ def employer(c):
         # The independently verified search page is the primary public input.
         # On access denial do not retry another path on the same host.
         primary=SEARCH_PAGES.get(c['name'],c['url'])
-        try:
-            found,_,note,p,n=portal(c,primary);rows+=found;notes.append(note);pages+=p
-            if p:accessible=True
-            if n:had_response=True
-        except Exception as e:notes.append(f'Portal: {type(e).__name__}: {clean(e,110)}')
+        for entry in [primary,*SECONDARY_SEARCH_PAGES.get(c['name'],[])]:
+            try:
+                found,_,note,p,n=portal(c,entry);rows+=found;notes.append(note);pages+=p
+                if p:accessible=True
+                if n:had_response=True
+            except Exception as e:notes.append(f'Portal: {type(e).__name__}: {clean(e,110)}')
     rows=list(compact(rows).values())
     state='complete' if complete else 'partial' if accessible else 'not_checked' if any('Run time budget reached' in n for n in notes) else 'unavailable'
     return rows,dict(name=c['name'],status=state,pages=pages,found=len(rows) if accessible else None,imported=len(rows) if accessible else None,notes='; '.join(notes)[:650],verifiedResponse=had_response,attemptedAt=attempted,successfulAt=dt.datetime.now(dt.timezone.utc).isoformat() if had_response else None)
