@@ -22,17 +22,19 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 9
     permissions:
       contents: write
       pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Test source adapters and coverage reporting
+        run: python3 scripts/test-hourly-research.py
       - name: Refresh publicly available jobs, hackathons and projects
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SCOUT_MAX_SECONDS: '95'
+          SCOUT_MAX_SECONDS: '220'
         run: python3 scripts/hourly-research.py
       - name: Commit public feed
         run: |

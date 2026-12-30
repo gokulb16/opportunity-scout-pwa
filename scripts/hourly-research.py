@@ -4,6 +4,7 @@ import concurrent.futures as cf
 import datetime as dt
 import html, json, os, pathlib, re, sys, threading, time, urllib.error, urllib.parse as up, urllib.request as ur
 import urllib.robotparser as rp
+from html.parser import HTMLParser
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 OUT=ROOT/'generated/snapshot.json'
 EMPLOYERS=json.loads((ROOT/'worker/employers.json').read_text())
@@ -13,11 +14,40 @@ PATTERNS=[r'\b(software|developer|programming|computer science|full.?stack|front
 INDIA=re.compile(r'\b(india|bengaluru|bangalore|chennai|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|coimbatore|kolkata|ahmedabad|jaipur|kochi|trivandrum|thiruvananthapuram|indore|remote worldwide|worldwide|anywhere|global remote)\b',re.I)
 LICENSES=re.compile(r'^(MIT|Apache-2\.0|BSD-[23]-Clause|GPL-[23]\.0(?:-only|-or-later)?|AGPL-3\.0(?:-only|-or-later)?|LGPL-[23](?:\.1|\.0)?(?:-only|-or-later)?|MPL-2\.0|ISC|Unlicense|EPL-[12]\.0|BSL-1\.0|0BSD|Zlib|Artistic-2\.0)$',re.I)
 # Known public employer ATS boards; official portals are still checked for all others.
-GH={'Razorpay':'razorpaysoftwareprivatelimited','Stripe':'stripe','OpenAI':'openai','Anthropic':'anthropic','Databricks':'databricks','WorldQuant':'worldquant','Graviton Research Capital':'gravitonresearchcapital','Point72':'point72','DRW':'drweng','Qube Research & Technologies':'quberesearchandtechnologies','NK Securities Research':'nksecuritiesresearch','Greenland Investment Management':'greenlandinvestmentmanagement'}
+GH={'Razorpay':'razorpaysoftwareprivatelimited','Stripe':'stripe','OpenAI':'openai','Anthropic':'anthropic','Databricks':'databricks','WorldQuant':'worldquant','Graviton Research Capital':'gravitonresearchcapital','Point72':'point72','DRW':'drweng','Qube Research & Technologies':'quberesearchandtechnologies','NK Securities Research':'nksecuritiesresearch','Greenland Investment Management':'greenlandinvestmentmanagement','AlphaGrep':'alphagrepsecurities','IMC Trading':'imc','Jump Trading':'jumptrading','Adyen':'adyen','Optiver':'optiverus'}
 ASHBY={'OpenAI':'openai','Cohere':'cohere'}
+SMART={'Visa':'visa','ServiceNow':'servicenow','Tower Research Capital':'TowerResearchCapitalLLC'}
+# These boards are independently indexed, public employer pages. Some have distinct
+# business-unit/campus boards; never infer completeness from one subsidiary board.
+PARTIAL_BOARDS={'Optiver','Adyen','Tower Research Capital','Adobe'}
+WORKDAY={
+'NVIDIA':('nvidia.wd5.myworkdayjobs.com','NVIDIAExternalCareerSite'),
+'Mastercard':('mastercard.wd1.myworkdayjobs.com','CorporateCareers'),
+'Adobe':('adobe.wd5.myworkdayjobs.com','external_experienced'),
+'PayPal':('paypal.wd1.myworkdayjobs.com','jobs'),
+'Morgan Stanley':('ms.wd5.myworkdayjobs.com','External'),
+'S&P Global':('spgi.wd5.myworkdayjobs.com','spgi_careers'),
+'Fidelity Investments':('fmr.wd1.myworkdayjobs.com','fidelitycareers')}
+# Verified official job-search pages (not alternate routes around refusals).
+SEARCH_PAGES={
+'Apple':'https://jobs.apple.com/en-in/search/?location=india-INDC',
+'Infosys':'https://career.infosys.com/jobs?companyhiringtype=IL&countrycode=IN&searchJob=.',
+'HCLTech':'https://careers.hcltech.com/go/India/9553955',
+'Jane Street':'https://www.janestreet.com/join-jane-street/open-roles/',
+'Optiver':'https://www.optiver.com/join-us/jobs/',
+'Tower Research Capital':'https://tower-research.com/roles/',
+'AQR Capital Management':'https://careers.aqr.com/locations',
+'Jump Trading':'https://www.jumptrading.com/hr/students-new-grads',
+'HSBC':'https://www.hsbc.com/careers/find-a-job?country=India',
+'Millennium Management':'https://www.mlp.com/careers/',
+'Goldman Sachs':'https://www.goldmansachs.com/careers',
+'Quadeye':'https://career.quadeye.com/jobs/Careers',
+'Zurich Insurance':'https://www.zurich.com/en/careers',
+'AXA':'https://careers.axa.com/careers-home/jobs',
+}
 AGENT='OpportunityScout/1.0 (public career listings; hourly)'
 TOKEN=os.getenv('GITHUB_TOKEN','')
-START=time.monotonic(); LIMIT=float(os.getenv('SCOUT_MAX_SECONDS','95'))
+START=time.monotonic(); LIMIT=float(os.getenv('SCOUT_MAX_SECONDS','220'))
 NOW=dt.datetime.now(dt.timezone.utc); AT=NOW.isoformat()
 robots_cache={}; robot_lock=threading.Lock()
 class NoRedirect(ur.HTTPRedirectHandler):
@@ -36,16 +66,24 @@ def urlsafe(s):
     except Exception:return ''
 def budget():
     if time.monotonic()-START>LIMIT: raise TimeoutError('Run time budget reached')
-def request(url,as_json=True,github=False):
+def request(url,as_json=True,github=False,payload=None):
     budget()
     headers={'User-Agent':AGENT,'Accept':'application/json' if as_json else 'text/html, application/xhtml+xml, text/plain'}
     if github:
         if up.urlsplit(url).netloc!='api.github.com':raise ValueError('GitHub token destination blocked')
         headers['Accept']='application/vnd.github+json'
         if TOKEN:headers['Authorization']='Bearer '+TOKEN
-    req=ur.Request(url,headers=headers)
-    with (NOREDIRECT if github else ur.build_opener()).open(req,timeout=7) as r:
-        raw=r.read(12_000_000)
+    data=None
+    if payload is not None:
+        if not up.urlsplit(url).hostname.endswith('.myworkdayjobs.com'):raise ValueError('Unexpected read-only search host')
+        headers['Content-Type']='application/json'
+        data=json.dumps(payload).encode()
+    req=ur.Request(url,headers=headers,data=data)
+    cap=64_000_000 if as_json else 8_000_000
+    # Do not truncate silently; some complete boards exceed 12 MB.
+    with (NOREDIRECT if github or payload is not None else ur.build_opener()).open(req,timeout=9) as r:
+        raw=r.read(cap+1)
+        if len(raw)>cap:raise ValueError('Public response exceeds size limit')
         return json.loads(raw) if as_json else raw.decode('utf-8','replace')
 def robots_allowed(url):
     u=up.urlsplit(url); base=f'{u.scheme}://{u.netloc}'
@@ -66,6 +104,8 @@ def date_ok(d):
 def level(title):return 'Entry level' if re.search(r'\b(intern(ship)?|graduate|junior|trainee|entry.level|fresher)\b',title,re.I) else 'Check experience requirements'
 def job(company,title,loc,url,desc='',employment='',department='',source='Official company careers',deadline='',mode=''):
     title=clean(title,220);loc=clean(loc,220);url=urlsafe(url)
+    if re.search(r'\b(talent community|expression of interest|general application|connect with us|talent pool)\b',title,re.I):return None
+    if loc.upper()=='IN':loc='India'
     tags=domains(title,clean(department,160))
     if not title or not url or not tags or not INDIA.search(loc) or not date_ok(deadline):return None
     if company.get('sector')=='Quant Finance' and 'Quant Finance' not in tags:tags.append('Quant Finance')
@@ -86,7 +126,7 @@ def greenhouse(c,slug):
         emp=' '.join(str(m.get('value','')) for m in j.get('metadata',[]) or [] if 'type' in str(m.get('name','')).lower())
         x=job(c,j.get('title'),(j.get('location') or {}).get('name'),j.get('absolute_url'),j.get('content'),emp,dept)
         if x:items.append(x)
-    complete=data.get('meta',{}).get('total',len(data['jobs']))<=len(data['jobs'])
+    complete=data.get('meta',{}).get('total',len(data['jobs']))<=len(data['jobs']) and c['name'] not in PARTIAL_BOARDS
     return items,complete,f'Greenhouse public board checked ({len(data["jobs"])} postings before filtering)'
 def ashby(c,slug):
     data=request(f'https://api.ashbyhq.com/posting-api/job-board/{slug}')
@@ -94,7 +134,9 @@ def ashby(c,slug):
     rows=[]
     for j in data['jobs']:
         if j.get('isListed') is False:continue
-        others=[x.get('location','') for x in j.get('secondaryLocations',[]) or [] if isinstance(x,dict)]
+        others=[str(x.get('location','')) for x in j.get('secondaryLocations',[]) or [] if isinstance(x,dict)]
+        address=(j.get('address') or {}).get('postalAddress') or {}
+        if isinstance(address,dict) and str(address.get('addressCountry','')).upper() in ('IN','INDIA'):others.append('India')
         row=job(c,j.get('title'),'; '.join([j.get('location') or '',*others]),j.get('jobUrl'),j.get('descriptionPlain'),j.get('employmentType',''),j.get('department',''),mode='Remote' if j.get('isRemote') else '')
         if row:rows.append(row)
     return rows,True,f'Ashby public board checked ({len(data["jobs"])} postings before filtering)'
@@ -115,34 +157,226 @@ def locations(x):
         if isinstance(d,dict):
             a=d.get('address',d)
             if isinstance(a,dict):result+= [str(a.get(k,'')) for k in ('addressLocality','addressRegion','addressCountry') if a.get(k)]
-    return ', '.join(result)
-def portal(c):
-    url=c['url']
-    if not robots_allowed(url):return [],False,'Official portal robots/access restriction; no bypass'
-    page=request(url,False);rows=[]
+    return ', '.join('India' if str(x).upper()=='IN' else str(x) for x in result)
+def public_request(url,as_json=True,payload=None):
+    """Read public endpoints, never bypass a robots or HTTP access denial."""
+    if not robots_allowed(url):raise PermissionError('Endpoint robots/access restriction; no bypass')
+    return request(url,as_json,payload=payload)
+
+def smartrecruiters(c,slug):
+    rows=[];seen=set();offset=0;pages=0;total=None
+    while pages<25:
+        endpoint=f'https://api.smartrecruiters.com/v1/companies/{slug}/postings?'+up.urlencode({'country':'in','limit':100,'offset':offset})
+        try:d=request(endpoint)
+        except Exception as e:
+            if not pages:raise
+            return rows,False,f'SmartRecruiters: {pages} pages, interrupted: {clean(e,100)}'
+        hits=d.get('content');total=d.get('totalFound')
+        if not isinstance(hits,list) or not isinstance(total,int):raise ValueError('Unexpected SmartRecruiters response')
+        pages+=1
+        for j in hits:
+            ident=str(j.get('id') or j.get('uuid') or '')
+            if not ident or ident in seen:continue
+            seen.add(ident)
+            loc=j.get('location') or {}
+            country=str(loc.get('country',''))
+            place=', '.join(str(loc.get(k,'')) for k in ('city','region') if loc.get(k)) + (' India' if country.lower() in ('in','india') else ' '+country)
+            emp=j.get('typeOfEmployment') or {};dep=j.get('department') or {};func=j.get('function') or {}
+            href='https://jobs.smartrecruiters.com/'+slug+'/'+ident
+            row=job(c,j.get('name'),place,href,employment=emp.get('label',''),department=dep.get('label','')+' '+func.get('label',''),mode='Remote' if loc.get('remote') else '')
+            if row:rows.append(row)
+        offset+=len(hits)
+        if offset>=total and len(seen)>=total:return rows,c['name'] not in PARTIAL_BOARDS,f'SmartRecruiters India feed: {pages} pages, {len(seen)} active postings before filtering'
+        if not hits:break
+    return rows,False,f'SmartRecruiters: {pages} pages, {len(seen)} of {total} postings'
+
+def amazon(c,_):
+    rows=[];seen=set();offset=0;pages=0;total=None
+    while pages<65:
+        endpoint='https://www.amazon.jobs/en/search.json?'+up.urlencode({'normalized_country_code[]':'IND','result_limit':100,'offset':offset})
+        try:d=public_request(endpoint)
+        except Exception as e:
+            if not pages:raise
+            return rows,False,f'Amazon India: {pages} pages, interrupted: {clean(e,100)}'
+        hits=d.get('jobs');total=d.get('hits')
+        if not isinstance(hits,list) or not isinstance(total,int):raise ValueError('Unexpected Amazon search response')
+        pages+=1
+        before=len(seen)
+        for j in hits:
+            ident=str(j.get('id_icims') or j.get('job_path') or '')
+            if not ident or ident in seen:continue
+            seen.add(ident)
+            loc=' '.join(str(j.get(k) or '') for k in ('location','normalized_location','city','country_code'))
+            if j.get('country_code') in ('IND','IN') or j.get('normalized_country_code') in ('IND','IN'):loc+=' India'
+            row=job(c,j.get('title'),loc,up.urljoin('https://www.amazon.jobs',j.get('job_path') or ''),employment=str(j.get('job_type','')),department=str(j.get('job_category','')))
+            if row:rows.append(row)
+        offset+=len(hits)
+        if offset>=total and len(seen)>=total:return rows,True,f'Amazon India search: {pages} pages, {len(seen)} active postings before filtering'
+        if not hits or before==len(seen):break
+    return rows,False,f'Amazon India search: {pages} pages, {len(seen)} of {total} postings'
+
+def workday(c,board):
+    host,site=board;tenant=host.split('.')[0]
+    root=f'https://{host}';endpoint=f'{root}/wday/cxs/{tenant}/{site}/jobs'
+    # Read-only public search; do not use private/invite-only boards or unapproved endpoints.
+    base={'appliedFacets':{},'limit':20,'offset':0,'searchText':''}
+    first=public_request(endpoint,payload=base)
+    if not isinstance(first.get('jobPostings'),list):raise ValueError('Unexpected public Workday response')
+    # A location country facet is authoritative. Otherwise use unfiltered pagination
+    # so no job is missed by arbitrary text search (and report a cap honestly).
+    facets={}
+    for facet in first.get('facets',[]) or []:
+        fid=facet.get('facetParameter')
+        if not fid or 'country' not in fid.lower():continue
+        ids=[str(v['id']) for v in facet.get('values',[]) if str(v.get('descriptor','')).strip().lower()=='india' and v.get('id')]
+        if ids:facets[fid]=ids;break
+    rows=[];seen=set();pages=0;offset=0;total=None
+    limit=30 if facets else 12
+    while pages<limit:
+        try:d=first if pages==0 and not facets else public_request(endpoint,payload={**base,'appliedFacets':facets,'offset':offset})
+        except Exception as e:
+            if not pages:raise
+            return rows,False,f'Workday: {pages} pages; interrupted: {clean(e,100)}'
+        hits=d.get('jobPostings');total=d.get('total')
+        if not isinstance(hits,list) or not isinstance(total,int):raise ValueError('Unexpected Workday page')
+        pages+=1;before=len(seen)
+        for j in hits:
+            path=j.get('externalPath') or ''
+            if not path.startswith('/job/') or path in seen:continue
+            seen.add(path);loc=str(j.get('locationsText',''))
+            # Country-filtered matches can have abbreviated city labels.
+            if facets and not INDIA.search(loc):loc+=' India'
+            row=job(c,j.get('title'),loc,root+'/'+site+path)
+            if row:rows.append(row)
+        offset+=len(hits)
+        if offset>=total and len(seen)>=total:return rows,c['name'] not in PARTIAL_BOARDS,f'Workday public {"India" if facets else "global"} search: {pages} pages, {len(seen)} active postings before filtering'
+        if not hits or before==len(seen):break
+    return rows,False,f'Workday public {"India" if facets else "global"} search: {pages} pages, {len(seen)} of {total} postings'
+
+# Small HTML tree for public listing cards and visible next-page links (no browser spoofing).
+class Element:
+    def __init__(self,tag='',attrs=None,parent=None):
+        self.tag=tag;self.attrs=dict(attrs or []);self.parent=parent;self.parts=[];self.children=[]
+    def text(self):
+        return ' '.join(x.text() if isinstance(x,Element) else x for x in self.parts)
+class ListingHTML(HTMLParser):
+    VOID={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+    def __init__(self):
+        super().__init__(convert_charrefs=True);self.root=Element();self.stack=[self.root];self.anchors=[];self.links=[]
+    def handle_starttag(self,tag,attrs):
+        e=Element(tag,attrs,self.stack[-1]);self.stack[-1].children.append(e);self.stack[-1].parts.append(e)
+        if tag=='a':self.anchors.append(e)
+        if tag=='link':self.links.append(e)
+        if tag not in self.VOID:self.stack.append(e)
+    def handle_startendtag(self,tag,attrs):
+        self.handle_starttag(tag,attrs)
+        if tag not in self.VOID:self.handle_endtag(tag)
+    def handle_endtag(self,tag):
+        for i in range(len(self.stack)-1,0,-1):
+            if self.stack[i].tag==tag:self.stack=self.stack[:i];break
+    def handle_data(self,data):
+        if self.stack[-1].tag not in ('script','style','noscript'):self.stack[-1].parts.append(data)
+def same_host(u,v):
+    return up.urlsplit(u).hostname==up.urlsplit(v).hostname
+def is_detail(u):
+    parsed=up.urlsplit(u);p=parsed.path
+    if re.search(r'/(job|jobs|position|positions|vacancy|vacancies|role|roles|jobdetail|job-detail|opportunities)/[^/?]+',p,re.I):
+        return bool(re.search(r'\d{3,}|/[\w-]+-[\w-]+(?:/|$)',p,re.I))
+    return bool(re.search(r'(?:^|&)(?:jobid|jobId|gh_jid|pid|requisitionId)=\w+',parsed.query,re.I))
+def node_job_links(node,base):
+    if node.tag=='a':
+        href=urlsafe(up.urljoin(base,node.attrs.get('href','')))
+        return {href} if href and is_detail(href) else set()
+    links=set()
+    for child in node.children:
+        links.update(node_job_links(child,base))
+        if len(links)>1:break
+    return links
+def structured_jobs(c,page,url,detail=False):
+    rows=[];examined=0
     for j in structured(page):
         t=j.get('@type',[])
-        if not (t=='JobPosting' or (isinstance(t,list) and 'JobPosting' in t)):continue
-        jurl=urlsafe(up.urljoin(url,j.get('url',''))) if j.get('url') else ''
-        if not jurl or jurl==urlsafe(url):continue
-        row=job(c,j.get('title'),locations(j.get('jobLocation'))+' '+locations(j.get('applicantLocationRequirements')),jurl,j.get('description'),str(j.get('employmentType','')),str(j.get('occupationalCategory','')),deadline=j.get('validThrough',''),mode='Remote' if j.get('jobLocationType')=='TELECOMMUTE' else '')
+        if not (t=='JobPosting' or isinstance(t,list) and 'JobPosting' in t):continue
+        href=urlsafe(up.urljoin(url,j.get('url',''))) if j.get('url') else urlsafe(url) if detail else ''
+        if not href or (href==urlsafe(url) and not detail):continue
+        if not same_host(href,url):continue
+        examined+=1
+        row=job(c,j.get('title'),locations(j.get('jobLocation'))+' '+locations(j.get('applicantLocationRequirements')),href,employment=str(j.get('employmentType','')),department=str(j.get('occupationalCategory','')),deadline=j.get('validThrough',''),mode='Remote' if j.get('jobLocationType')=='TELECOMMUTE' else '')
         if row:rows.append(row)
-    return rows,False,'Official portal reached; parsed direct structured listings only. Dynamic pages and pagination may be missing.'
+    return rows,examined
+def portal(c,url=None):
+    url=url or c['url']
+    if not robots_allowed(url):return [],False,'Official portal robots/access restriction; no bypass',0,0
+    rows=[];pages=0;examined=0;seen=set();next_url=url;details=[]
+    while next_url and pages<12 and next_url not in seen:
+        seen.add(next_url)
+        try:page=public_request(next_url,False)
+        except Exception as e:
+            if not pages:raise
+            return rows,False,f'Official portal: {pages} pages; interrupted: {clean(e,130)}',pages,examined
+        pages+=1
+        parsed,n=structured_jobs(c,page,next_url);rows+=parsed;examined+=n
+        parser=ListingHTML();parser.feed(page)
+        next_candidate=None
+        for a in parser.anchors+parser.links:
+            href=urlsafe(up.urljoin(next_url,a.attrs.get('href','')))
+            if not href or href==urlsafe(next_url) or not same_host(href,next_url):continue
+            label=clean(a.attrs.get('aria-label') or a.text(),230)
+            rel=a.attrs.get('rel','').lower().split()
+            if 'next' in rel or label.lower() in ('next','next page','next »','»','›'):
+                next_candidate=href
+                continue
+            if a.tag!='a' or not is_detail(href) or href in seen:continue
+            title=label or clean(a.attrs.get('title'),200)
+            if title.lower() in ('apply','apply now','view job','read more','learn more','view details','details'):continue
+            if not title or len(title)<4 or len(title)>160 or not domains(title):continue
+            # Explicit India/worldwide location from a single compact card only.
+            # Never use the whole page or search-query location as proof.
+            node=a;match=None
+            for _ in range(4):
+                if not node or node.tag in ('body','main','html',''):break
+                content=clean(node.text(),800)
+                if len(content)>550:break
+                matches=list(dict.fromkeys(x.group(0) for x in INDIA.finditer(content)))
+                # Only one distinct job link may be in the card to avoid location bleed.
+                if matches and node_job_links(node,next_url)=={href}:match=', '.join(matches);break
+                node=node.parent
+            if match:
+                row=job(c,title,match,href)
+                if row:row['verification']='Official public listing card; confirm location, type and requirements on job page';rows.append(row);examined+=1
+            elif INDIA.search(up.unquote(href)):
+                details.append(href)
+        next_url=next_candidate
+    # Verify detail pages if the URL explicitly contains an India location.
+    # Bounded, with no guesswork about hidden endpoints.
+    for href in list(dict.fromkeys(details))[:12]:
+        try:
+            page=public_request(href,False);pages+=1
+            parsed,n=structured_jobs(c,page,href,True);rows+=parsed;examined+=n
+        except Exception:continue
+    return list(compact(rows).values()),False,f'Official portal reached; {pages} pages, {examined} structured/listed records examined; completeness not established',pages,examined
 def employer(c):
-    notes=[];rows=[];complete=False;pages=0;accessible=False
-    for fn,slugs in [(ashby,ASHBY),(greenhouse,GH)]:
-        if c['name'] not in slugs:continue
+    notes=[];rows=[];complete=False;pages=0;accessible=False;had_response=False;attempted=dt.datetime.now(dt.timezone.utc).isoformat()
+    attempts=[]
+    for fn,mapping in [(ashby,ASHBY),(greenhouse,GH),(smartrecruiters,SMART),(workday,WORKDAY),(amazon,{'Amazon':True})]:
+        if c['name'] in mapping:attempts.append((fn,mapping[c['name']]))
+    for fn,config in attempts:
         try:
-            found,done,note=fn(c,slugs[c['name']]);rows+=found;accessible=True;pages+=1;notes.append(note)
+            found,done,note=fn(c,config);rows+=found;accessible=True;had_response=True;pages+=int(re.search(r'(\d+) pages',note).group(1)) if re.search(r'(\d+) pages',note) else 1;notes.append(note)
             if done:complete=True;break
-        except Exception as e:notes.append(f'Public API: {type(e).__name__}: {clean(e,90)}')
+        except Exception as e:notes.append(f'{fn.__name__}: {type(e).__name__}: {clean(e,105)}')
     if not complete:
+        # The independently verified search page is the primary public input.
+        # On access denial do not retry another path on the same host.
+        primary=SEARCH_PAGES.get(c['name'],c['url'])
         try:
-            found,_,note=portal(c);rows+=found;notes.append(note)
-            if 'reached' in note:accessible=True;pages+=1
-        except Exception as e:notes.append(f'Portal: {type(e).__name__}: {clean(e,100)}')
+            found,_,note,p,n=portal(c,primary);rows+=found;notes.append(note);pages+=p
+            if p:accessible=True
+            if n:had_response=True
+        except Exception as e:notes.append(f'Portal: {type(e).__name__}: {clean(e,110)}')
     rows=list(compact(rows).values())
-    return rows,dict(name=c['name'],status='complete' if complete else 'partial' if accessible else 'not_checked' if any('Run time budget reached' in n for n in notes) else 'unavailable',pages=pages,found=len(rows) if accessible else None,imported=len(rows) if accessible else None,notes='; '.join(notes)[:390])
+    state='complete' if complete else 'partial' if accessible else 'not_checked' if any('Run time budget reached' in n for n in notes) else 'unavailable'
+    return rows,dict(name=c['name'],status=state,pages=pages,found=len(rows) if accessible else None,imported=len(rows) if accessible else None,notes='; '.join(notes)[:650],verifiedResponse=had_response,attemptedAt=attempted,successfulAt=dt.datetime.now(dt.timezone.utc).isoformat() if had_response else None)
 def devpost():
     rows=[];page=1
     while True:
@@ -221,7 +455,7 @@ def main():
     if OUT.exists():
         previous=json.loads(OUT.read_text())
     all_jobs=[];all_projects=[];coverage=[];outcomes=[];project_outcomes=[]
-    workers=min(24,len(EMPLOYERS));slot=int(NOW.timestamp()//3600)
+    workers=min(32,len(EMPLOYERS));slot=int(NOW.timestamp()//3600)
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
         futures={pool.submit(employer,c):c for c in EMPLOYERS}
         p_futures={pool.submit(github_search,field,topics[slot%len(topics)],i):(field,topics[slot%len(topics)]) for i,(field,topics) in enumerate(zip(FIELDS,TOPICS))}
@@ -241,7 +475,7 @@ def main():
         for f in cf.as_completed(futures):
             c=futures[f]
             try:rows,record=f.result();all_jobs+=rows;coverage.append(record)
-            except Exception as e:coverage.append(dict(name=c['name'],status='unavailable',pages=None,found=None,imported=None,notes=clean(e,390)))
+            except Exception as e:coverage.append(dict(name=c['name'],status='unavailable',pages=None,found=None,imported=None,notes=clean(e,390),attemptedAt=AT,successfulAt=None))
         for f,ctx in p_futures.items():
             try:rows,outcome=f.result();all_projects+=rows;project_outcomes.append(outcome)
             except Exception as e:project_outcomes.append(dict(field=ctx[0],topic=ctx[1],status='unavailable',count=0,detail=clean(e,130)))
@@ -255,6 +489,9 @@ def main():
             try:
                 rows,done=f.result();all_jobs+=rows;outcomes.append(dict(source=source,status='ok' if done else 'partial',count=len(rows),detail='Structured public event entries only' if source=='Hack2skill' else 'Public feed'))
             except Exception as e:outcomes.append(dict(source=source,status='unavailable',count=0,detail=clean(e,130)))
+    old_coverage={c['name']:c for c in previous.get('coverage',{}).get('companies',[])}
+    for c in coverage:
+        if not c.get('successfulAt') and old_coverage.get(c['name'],{}).get('successfulAt'):c['successfulAt']=old_coverage[c['name']]['successfulAt']
     for c in coverage:outcomes.append(dict(source=c['name']+' careers',status='ok' if c['status']=='complete' else c['status'],count=c['found'] or 0,detail=c['notes']))
     all_jobs=list(compact(all_jobs).values())
     complete={c['name'] for c in coverage if c['status']=='complete'}
