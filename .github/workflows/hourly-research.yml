@@ -2,7 +2,7 @@ name: Hourly Opportunity Scout and GitHub Pages
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   research:
+    outputs:
+      publish: ${{ steps.freshness.outputs.publish }}
     runs-on: ubuntu-latest
     timeout-minutes: 9
     permissions:
@@ -29,14 +31,74 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check data freshness
+        id: freshness
+        env:
+          SNAPSHOT: generated/snapshot.json
+          PUBLIC_URL: https://gokulb16.github.io/opportunity-scout-pwa/data/snapshot.json
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, re, urllib.request
+          from pathlib import Path
+          
+          def stamp(value):
+              t = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+              if t.tzinfo is None:
+                  raise ValueError("Timestamp has no timezone")
+              return t.astimezone(dt.timezone.utc)
+          
+          now = dt.datetime.now(dt.timezone.utc)
+          refresh, publish = True, True
+          reason = "Push or manual run: refresh and publish"
+          local_time = None
+          try:
+              local_time = stamp(json.loads(Path(os.environ["SNAPSHOT"]).read_text(encoding="utf-8"))["generatedAt"])
+          except (OSError, ValueError, TypeError, KeyError) as e:
+              print(f"No valid local snapshot timestamp: {e}")
+          if os.environ.get("EVENT") == "schedule":
+              age = (now - local_time).total_seconds() / 60 if local_time else None
+              if age is not None and 0 <= age < 45:
+                  refresh = False
+                  try:
+                      url = os.environ["PUBLIC_URL"] + "?freshness=" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ.get("GITHUB_RUN_ATTEMPT", "1")
+                      req = urllib.request.Request(url, headers={"User-Agent": "PWA-freshness-check/1.0", "Cache-Control": "no-cache", "Accept-Encoding": "identity"})
+                      with urllib.request.urlopen(req, timeout=10) as response:
+                          prefix = response.read(4096).decode("utf-8", errors="ignore")
+                      match = re.search(r'"generatedAt"\s*:\s*"([^"]+)"', prefix)
+                      if match and stamp(match.group(1)) == local_time:
+                          publish = False
+                          reason = f"Published snapshot is fresh ({age:.1f} minutes old); no refresh needed"
+                      else:
+                          reason = f"Local snapshot is fresh ({age:.1f} minutes old), but publication is stale; publish again"
+                  except Exception as e:
+                      reason = f"Local snapshot is fresh ({age:.1f} minutes old), but publication could not be verified; publish again ({type(e).__name__})"
+              else:
+                  reason = "Snapshot is missing, invalid or at least 45 minutes old; refresh and publish"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"refresh={str(refresh).lower()}\npublish={str(publish).lower()}\n")
+          print(reason)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("### Freshness decision", file=summary)
+              print(f"- {reason}", file=summary)
+              print(f"- Check time (UTC): {now.isoformat()}", file=summary)
+              print(f"- Previous repository snapshot (UTC): {local_time.isoformat() if local_time else 'not available'}", file=summary)
+              print(f"- Full refresh: {'yes' if refresh else 'no'}", file=summary)
+              print(f"- Pages publication needed: {'yes' if publish else 'no'}", file=summary)
+          PY
       - name: Test source adapters and coverage reporting
+        if: ${{ steps.freshness.outputs.refresh == 'true' }}
         run: python3 scripts/test-hourly-research.py
       - name: Refresh publicly available jobs, hackathons and projects
+        if: ${{ steps.freshness.outputs.refresh == 'true' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SCOUT_MAX_SECONDS: '220'
         run: python3 scripts/hourly-research.py
       - name: Commit public feed
+        if: ${{ steps.freshness.outputs.refresh == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -45,7 +107,24 @@ jobs:
             git commit -m "Refresh public opportunity listings"
             git push origin HEAD:main
           fi
+      - name: Report latest data timestamp
+        env:
+          SNAPSHOT: generated/snapshot.json
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          from pathlib import Path
+          value = json.loads(Path(os.environ["SNAPSHOT"]).read_text(encoding="utf-8"))["generatedAt"]
+          t = dt.datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(dt.timezone.utc)
+          ist = t.astimezone(dt.timezone(dt.timedelta(hours=5, minutes=30)))
+          line = f"Latest repository data snapshot: {t.isoformat()} UTC / {ist.strftime('%Y-%m-%d %H:%M:%S')} IST"
+          print(line)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("### Latest data snapshot", file=summary)
+              print(line, file=summary)
+          PY
       - name: Build installable dashboard
+        if: ${{ steps.freshness.outputs.publish == 'true' }}
         env:
           SCOUT_PUBLIC_FEED: https://raw.githubusercontent.com/gokulb16/opportunity-scout-pwa/main/generated/snapshot.json
         run: |
@@ -54,13 +133,16 @@ jobs:
           node --check public/sw.js
           touch public/.nojekyll
       - name: Configure Pages
+        if: ${{ steps.freshness.outputs.publish == 'true' }}
         uses: actions/configure-pages@v5
       - name: Package static PWA
+        if: ${{ steps.freshness.outputs.publish == 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
   deploy:
     needs: research
+    if: ${{ needs.research.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

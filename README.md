@@ -6,7 +6,7 @@ An independent, browser-based opportunity tracker for Computer Science, AI, Fina
 
 ## Updates
 
-The GitHub Actions workflow runs every hour at minute 17 UTC (minute 47 IST). It collects official/public employer and event feeds and rotates GitHub project searches across topics, commits `generated/snapshot.json`, builds the static PWA and publishes it to GitHub Pages. The app checks the public feed on launch, on focus and periodically while open. No login or ChatGPT service is required for use. GitHub may delay scheduled runs; internet access is required for new information.
+GitHub Actions performs a freshness check every ten minutes and runs the full collector once the latest repository snapshot is at least 45 minutes old (roughly hourly, with a safety margin). If the repository data is fresh but the GitHub Pages snapshot is older or cannot be verified, it retries publication without repeating the collector. Checks and refreshes are best effort: GitHub can delay or drop scheduled events. On a due refresh it collects official/public employer and event feeds and rotates GitHub project searches across topics, commits `generated/snapshot.json`, builds the static PWA and publishes it to GitHub Pages. The app checks the public feed on launch, on focus and periodically while open. No login or ChatGPT service is required for use. GitHub may delay scheduled runs; internet access is required for new information.
 
 Coverage is best effort, not complete: some portals do not provide a usable public API, block robots or have paginated/dynamic data. Each tracked employer has a coverage status. Old records can remain cached when sources fail; confirm details and eligibility on the original posting. The collector focuses on India and worldwide/remote opportunities.
 
@@ -30,7 +30,7 @@ Regression tests: `python3 scripts/test-hourly-research.py`. Live source availab
 The migration preserves recent public internship and hackathon records from the earlier dashboard, with the original checked dates and an explicit not-yet-reverified label. Undated imported opportunities age out after 7 days; dated ones expire at their deadline/event date or after 30 days without independent verification. The hourly workflow checks Devpost (open/upcoming online), Devfolio public event cards, Unstop public internship/hackathon directories, Hack2skill and selected public Lever employer boards, and the public Wellfound India software-engineering directory. Public access and coverage can vary; blocked or JavaScript-only directories are not represented as fully verified. Fixed-term/part-time internships are recognized as internships, not discarded as contract jobs. No application or automated sign-in occurs.
 
 ### Restricted-source checks and alternate discovery
-Each scheduled run attempts the 73 official company sources and searches published,
+Each due full refresh attempts the 73 official company sources and searches published,
 publicly accessible auxiliary directories for eligible Indian or worldwide-remote
 openings. Direct employer coverage and supplemental directory matches are separate,
 and an inaccessible direct site stays marked unavailable even when an outside
@@ -47,5 +47,10 @@ rate limits. Wellfound public role directories are queried across relevant roles
 Hack2skill's public directory is checked for open registration cards and normal
 browser-rendered public content where available. Internshala remains available
 via directory matches when present; direct crawling is restricted. None of this
-requires ChatGPT or a subscription. The schedule is an hourly GitHub Actions
-trigger (minute 17 UTC, minute 47 IST); GitHub may delay scheduled runs.
+requires ChatGPT or a subscription. Ten-minute freshness checks provide additional
+refresh and deployment recovery opportunities; GitHub may still delay scheduled runs.
+
+
+### Verify automatic updates
+
+Open the repository's **Actions** tab, select the hourly workflow, and open a run marked **Scheduled**. The run summary and **Check data freshness** log show whether a full refresh was due or the data was still fresh. The **Latest data snapshot** step records the snapshot timestamp in UTC and IST. On a refresh run, check that the data commit and Pages deployment both succeeded. A green freshness-only run does not mean new data was collected. You can select **Run workflow** to force a refresh. Compare timestamps in the snapshot's commit history; scheduling does not guarantee exact 60-minute intervals.
