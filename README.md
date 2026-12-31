@@ -28,3 +28,24 @@ Regression tests: `python3 scripts/test-hourly-research.py`. Live source availab
 
 ### Internship and hackathon breadth
 The migration preserves recent public internship and hackathon records from the earlier dashboard, with the original checked dates and an explicit not-yet-reverified label. Undated imported opportunities age out after 7 days; dated ones expire at their deadline/event date or after 30 days without independent verification. The hourly workflow checks Devpost (open/upcoming online), Devfolio public event cards, Unstop public internship/hackathon directories, Hack2skill and selected public Lever employer boards, and the public Wellfound India software-engineering directory. Public access and coverage can vary; blocked or JavaScript-only directories are not represented as fully verified. Fixed-term/part-time internships are recognized as internships, not discarded as contract jobs. No application or automated sign-in occurs.
+
+### Restricted-source checks and alternate discovery
+Each scheduled run attempts the 73 official company sources and searches published,
+publicly accessible auxiliary directories for eligible Indian or worldwide-remote
+openings. Direct employer coverage and supplemental directory matches are separate,
+and an inaccessible direct site stays marked unavailable even when an outside
+directory has a role. The supplemental feeds include InternScan India (community
+published India internships), FresherFlow (recent published India job links), a
+public PlacementPulse listing directory (current Unstop hackathon links) and the
+Himalayas public remote-job search for the ten previously unavailable employers.
+The app credits those sources. The published links should be checked before
+applying. Upstream feeds may refresh less frequently than this hourly workflow.
+
+Unstop's public opportunity search is attempted before its public listing
+directory; the workflow respects access denials, disallowed robots paths and
+rate limits. Wellfound public role directories are queried across relevant roles.
+Hack2skill's public directory is checked for open registration cards and normal
+browser-rendered public content where available. Internshala remains available
+via directory matches when present; direct crawling is restricted. None of this
+requires ChatGPT or a subscription. The schedule is an hourly GitHub Actions
+trigger (minute 17 UTC, minute 47 IST); GitHub may delay scheduled runs.

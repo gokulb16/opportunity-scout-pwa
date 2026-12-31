@@ -154,4 +154,41 @@ class Tests(unittest.TestCase):
         with patch.object(r,'public_request',return_value=page):
             rows,complete=r.unstop('Internship')
         self.assertFalse(complete);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['type'],'Internship')
+    def test_unstop_public_feed_filters_expired_and_offscope(self):
+        hits=[{'id':1,'title':'Machine Learning Intern','public_url':'https://unstop.com/internships/ml-intern-123','organisation':{'name':'Employer'},'location':'Bengaluru','regn_end_date':'2027-01-24 12:00:00'}, {'id':2,'title':'Software Engineer Intern','public_url':'https://unstop.com/internships/swe-intern-999','location':'France'}, {'id':3,'title':'AI intern','public_url':'https://unstop.com/internships/ai-intern-336','location':'India','regn_end_date':'2026-12-01 12:00:00'}, {'id':4,'title':'Campus Ambassador','public_url':'https://unstop.com/internships/ambassador-554','location':'India'}]
+        with patch.object(r,'NOW',r.dt.datetime(2026,12,31,tzinfo=r.dt.timezone.utc)),patch.object(r,'public_request',return_value={'data':{'data':hits,'last_page':1}}) as req:
+            rows,complete=r.unstop_feed('Internship')
+        self.assertFalse(complete);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['source'],'Unstop');self.assertIn('/api/public/opportunity/search-result',req.call_args.args[0])
+    def test_unstop_denial_stops_without_fallback(self):
+        with patch.object(r,'public_request',side_effect=PermissionError('robots denied')),patch.object(r,'unstop') as fallback:
+            with self.assertRaises(PermissionError):r.unstop_feed('Hackathon')
+            fallback.assert_not_called()
+    def test_remote_directory_validates_company_and_india(self):
+        item={'title':'AI Engineer','companyName':'Microsoft','applicationLink':'https://example.com/job-1','employmentType':'Full Time','locationRestrictions':[{'alpha2':'IN'}]}
+        hits=[item,{**item,'companyName':'Microsoft Partner','applicationLink':'https://example.com/job-2'},{**item,'applicationLink':'https://example.com/job-3','locationRestrictions':[{'alpha2':'US'}]}]
+        with patch.object(r,'request',return_value={'jobs':hits,'totalCount':3}):
+            rows,_=r.himalayas('Microsoft')
+        self.assertEqual(len(rows),1);self.assertTrue(rows[0]['secondary'])
+        self.assertEqual(rows[0]['organization'],'Microsoft')
+    def test_internscan_preserves_provenance_and_timestamp(self):
+        stamp='2026-12-30T05:00:00Z'
+        data={'country':'in','updated_at':stamp,'jobs':[{'company':'Microsoft','title':'Applied Sciences INTERN','country':'in','locations':['India'],'category':'AI/ML','url':'https://apply.careers.microsoft.com/careers/job/123'},{'country':'us'}]}
+        with patch.object(r,'NOW',r.dt.datetime(2026,12,31,tzinfo=r.dt.timezone.utc)),patch.object(r,'request',return_value=data):
+            rows,_=r.internscan()
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['checkedAt'],'2026-12-30T05:00:00+00:00');self.assertEqual(rows[0]['type'],'Internship')
+        coverage=[{'name':'Microsoft','status':'unavailable','notes':'Direct blocked'}]
+        r.supplemental(coverage,rows,{'Microsoft':{'state':'searched','matches':0}})
+        self.assertEqual(coverage[0]['status'],'unavailable');self.assertEqual(coverage[0]['supplemental']['count'],1)
+    def test_remote_rate_limit_is_respected(self):
+        with patch.object(r,'himalayas',side_effect=r.ur.HTTPError('https://himalayas.app/jobs/api/search',429,'Too Many Requests',{},None)) as req:
+            rows,checks=r.remote_checks()
+        self.assertEqual(rows,[]);self.assertEqual(len(checks),10);req.assert_called_once();self.assertIn('deferred',checks['Citadel']['state'])
+    def test_hack2skill_cards_require_open_registration(self):
+        page='<main><article><a href="/event/aihack">AI Hackathon</a> Online Register now</article><article><a href="/event/closedhack">Finance Hackathon</a> Registrations closed</article></main>'
+        rows=r.hack_cards(page)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['source'],'Hack2skill')
+    def test_old_secondary_records_age_out(self):
+        with patch.object(r,'NOW',r.dt.datetime(2026,12,31,tzinfo=r.dt.timezone.utc)):
+            self.assertFalse(r.keep_recent({'secondary':True,'checkedAt':'2026-12-25T00:00:00Z'}))
+            self.assertTrue(r.keep_recent({'secondary':True,'checkedAt':'2026-12-30T00:00:00Z'}))
 if __name__=='__main__':unittest.main(verbosity=2)
