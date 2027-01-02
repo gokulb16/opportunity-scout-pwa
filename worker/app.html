@@ -341,52 +341,150 @@ dialog::backdrop{background:#03070bc7;backdrop-filter:blur(5px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.home-path:hover,.metric,.op,.source-card,.profile-summary{transform:none!important}}
 @media(hover:none),(pointer:coarse){.metric,.op,.source-card,.profile-summary{transform:none!important}.home-path:hover{transform:none}}
 
+/* Cinematic landing: an original, real-time 3D portal. Keeps the dashboard,
+   existing local storage and feed handlers untouched. */
+.scout-home{
+  --portal-cyan:#91f9dc;--portal-violet:#9389ff;--portal-ink:#f4f6ff;
+  --portal-muted:#a8afc6;--portal-line:#ffffff18;
+  background:#05060c;color:var(--portal-ink);overflow:clip;
+  position:relative;isolation:isolate;min-height:100svh;
+}
+.scout-home::before{background:radial-gradient(ellipse at 72% 23%,#20214377 0%,transparent 53%),radial-gradient(ellipse at 94% 36%,#103c3b50 0%,transparent 46%);mask-image:none;position:absolute;inset:0;z-index:-1;pointer-events:none}
+.home-nav,.home-inner,.home-bottom,.landing-faq{width:min(100% - 8vw,1440px);margin-inline:auto}
+.home-nav{height:82px;border-bottom:1px solid #ffffff15;background:#05060ce8;backdrop-filter:blur(18px);position:sticky;top:0;z-index:12;gap:22px}
+.home-brand strong{font-size:1.13rem;letter-spacing:-.045em}.home-brand strong span{color:var(--portal-cyan)}
+.home-brand .mark{border-radius:12px;background:linear-gradient(145deg,#d2ffef,#71dbce 55%,#6c78ee);color:#10282d;border:1px solid #bafaff;box-shadow:0 3px 0 #355b83,0 6px 25px #879fff38}
+.home-nav-links{gap:2px}.home-nav-links button{color:#bfc6d9;font-size:.85rem;padding:7px 12px}.home-nav-links button:hover{background:#ffffff0d;color:white}
+.scout-home button.home-cta{border:1px solid #c4ffe9;background:linear-gradient(125deg,#baffdd,#79e8da 55%,#a4a0ff);color:#0b1825;font-size:.88rem;font-weight:760;box-shadow:0 3px 0 #4c8794,0 9px 30px #63d4d028,inset 0 1px 0 white;border-radius:10px;min-height:49px;padding:12px 18px;transition:transform .22s,box-shadow .22s}
+.scout-home button.home-cta:hover{transform:translateY(-3px);box-shadow:0 5px 0 #4d7c96,0 12px 40px #8c9aff54;background:linear-gradient(125deg,#d4ffeb,#9ef8ec,#c3bdff)}
+.home-inner{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:0;align-items:center;min-height:min(730px,calc(100svh - 82px));padding:35px 0 28px}
+.home-copy{position:relative;z-index:3;padding:20px 0 30px}.home-intro{color:#b7c1d4;font-size:.87rem;gap:7px;margin:0 0 28px;font-weight:550}
+.home-intro .home-user{padding:0;border:0;background:none;color:var(--portal-cyan)}
+.signal-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--portal-cyan);box-shadow:0 0 9px #83fdd7}
+.home-copy h1{font-size:clamp(4.2rem,7.9vw,8.35rem);font-weight:800;letter-spacing:-.085em;line-height:.91;margin:0;color:#f6f4ff;text-shadow:0 7px 45px #8c95ae24}
+.home-copy h1 span{display:block;background:linear-gradient(110deg,#e1fff8 0%,#8affe0 31%,#8ddbe8 57%,#b0a6ff 94%);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none;padding-bottom:.1em}
+.home-subtitle{color:#b4bed3;font-size:clamp(1rem,1.5vw,1.18rem);line-height:1.7;margin:26px 0 26px;max-width:510px}
+.home-actions{display:flex;gap:12px;flex-wrap:wrap}.home-actions .home-cta{min-height:55px!important;padding:14px 21px!important;font-size:.94rem!important}
+.scout-home button.home-link{border:1px solid #41445c;background:linear-gradient(145deg,#1f2335a8,#121523bd);box-shadow:0 3px 0 #05070f;color:#e5e8f8;border-radius:10px;padding:13px 17px;min-height:49px;font-size:.89rem}
+.scout-home button.home-link:hover{background:#343750;border-color:#9fa7f4;transform:translateY(-2px)}
+.home-note{color:#a4adc4;margin:16px 0 0;font-size:.82rem;line-height:1.55}
+.home-signal{display:flex;align-items:center;gap:10px;color:#a9b9cc;padding:15px 0 0;margin-top:20px;border-top:1px solid #ffffff14;font-size:.8rem;max-width:490px;line-height:1.55}.home-signal strong{color:#a7f5d8;font-weight:700}
+.home-stage{position:relative;isolation:isolate;display:block;height:clamp(510px,48vw,710px);width:100%;perspective:1200px;overflow:visible;touch-action:pan-y}
+.home-stage::after{display:none}
+.portal-halo{position:absolute;width:90%;height:76%;left:5%;top:8%;background:radial-gradient(ellipse at 48% 43%,#5bdbd442,transparent 39%),radial-gradient(ellipse at 49% 58%,#6960f344,transparent 63%);filter:blur(27px);z-index:-1;pointer-events:none}
+.portal-floor{position:absolute;width:95%;left:3%;bottom:5%;height:36%;transform:perspective(550px) rotateX(55deg);transform-origin:50% 100%;background-image:linear-gradient(#8cc0ff20 1px,transparent 1px),linear-gradient(90deg,#8cc0ff20 1px,transparent 1px);background-size:35px 35px;mask-image:radial-gradient(ellipse,black 1%,transparent 71%);pointer-events:none}
+.home-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:0;display:block;filter:drop-shadow(0 16px 36px #2534a92e)}
+.portal-fallback{position:absolute;inset:12% 14%;perspective:800px;display:grid;place-items:center;pointer-events:none;z-index:-1;transform-style:preserve-3d}
+.portal-fallback i{position:absolute;width:82%;aspect-ratio:1;border-radius:50%;border:clamp(12px,2.2vw,30px) solid #88e9db;box-shadow:inset 0 0 26px #677aea,0 0 30px #6fd9ff77;transform:rotateX(50deg) rotateY(-38deg);background:transparent}
+.portal-fallback i:nth-child(2){border-color:#8880f3;width:96%;border-width:12px;transform:rotateX(-40deg) rotateY(44deg)}
+.portal-fallback i:nth-child(3){border-color:#72b5be;width:74%;border-width:7px;transform:rotateX(74deg) rotateZ(-18deg)}
+.portal-fallback b{width:28%;aspect-ratio:1;transform:rotate(45deg) rotateX(22deg) rotateY(-17deg);background:linear-gradient(135deg,#d0fff1,#4aaaba 43%,#8979ff 70%,#232246);box-shadow:0 0 60px #6efbeeb0,inset 0 0 0 1px #d1fff3}
+.home-stage.webgl-ready .portal-fallback{display:none}
+.orbit-card{--card-accent:#9afbe7;--rx:0deg;--ry:0deg;position:absolute;z-index:3;gap:10px;min-height:86px;width:clamp(152px,15vw,206px);padding:13px;backdrop-filter:blur(17px);background:linear-gradient(145deg,#21273be8,#111827e6);border:1px solid color-mix(in srgb,var(--card-accent) 35%,#282c4b);border-radius:15px;color:white;text-align:left;box-shadow:0 5px 0 #080b17,0 22px 36px #0009,inset 0 1px 0 #fff2;transform:translate3d(var(--tx,0px),var(--ty,0px),0) rotateX(var(--rx)) rotateY(var(--ry));transition:box-shadow .25s,border-color .25s;justify-content:flex-start}
+.orbit-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 10% 0,color-mix(in srgb,var(--card-accent) 19%,transparent),transparent 65%);z-index:-1}
+.orbit-card:hover,.orbit-card:focus-visible{border-color:var(--card-accent);box-shadow:0 5px 0 #080b17,0 15px 36px #0009,0 0 25px color-mix(in srgb,var(--card-accent) 25%,transparent)}
+.orbit-card.hack{left:0;top:13%;--card-accent:#b3a5ff}.orbit-card.intern{right:-1%;top:34%;--card-accent:#8cd8ff}.orbit-card.job{left:4%;bottom:17%;--card-accent:#ffd3a2}.orbit-card.company-float{right:3%;bottom:10%;--card-accent:#91f8d2}
+.orbit-card .orbit-name{color:#d1d5e6;font-size:.72rem;white-space:nowrap}.orbit-card .orbit-number{color:#f9fbff;font-size:clamp(1.5rem,2.1vw,2rem);font-weight:800;letter-spacing:-.055em;line-height:1.08;margin-top:4px}
+.orbit-card .orbit-icon{width:38px;height:38px;background:color-mix(in srgb,var(--card-accent) 13%,#111827);border:1px solid color-mix(in srgb,var(--card-accent) 40%,#252b40);color:var(--card-accent);border-radius:10px;box-shadow:0 2px 0 #080e1a;flex-shrink:0}
+.orbit-arrow{font-size:.9rem;color:var(--card-accent);position:absolute;right:11px;top:11px}
+.scene-caption{font-size:.74rem;letter-spacing:.065em;color:#96a5bd;position:absolute;bottom:1%;text-align:center;display:flex;justify-content:center;align-items:center;gap:8px;text-transform:uppercase}.scene-caption .signal-dot{width:5px;height:5px;flex-basis:5px}
+.home-bottom{padding:35px 0 24px;border-top:1px solid #ffffff18}
+.path-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}.path-heading h2{margin:0 0 7px;color:#f4f5fc;letter-spacing:-.055em;font-size:clamp(1.65rem,3vw,2.6rem)}.path-heading p{color:#aab6c9;font-size:.92rem;margin:0}
+.home-bottom-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:0;border:0}
+.home-path,.home-path+.home-path{--path-color:#ac9bff;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:0;border:1px solid #36384d;background:linear-gradient(145deg,#22243a,#111524 76%);padding:0;border-radius:17px;box-shadow:0 5px 0 #080911,0 16px 30px #0006;overflow:hidden;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s;min-height:280px}
+.home-path:hover,.home-path:focus-visible{transform:translateY(-8px) rotateX(3deg);border-color:var(--path-color);box-shadow:0 7px 0 #090b18,0 17px 36px #0009,0 0 25px color-mix(in srgb,var(--path-color) 20%,transparent)}
+.path-intern{--path-color:#88d9ff!important}.path-job{--path-color:#ffd1a0!important}.path-project{--path-color:#9cf8cf!important}
+.path-art{height:150px;position:relative;display:grid;place-items:center;overflow:hidden;perspective:550px;isolation:isolate;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--path-color) 20%,transparent),transparent 70%)}
+.path-art::after{content:"";position:absolute;width:70%;height:25px;bottom:12px;left:15%;background:radial-gradient(ellipse,color-mix(in srgb,var(--path-color) 42%,transparent),transparent 70%);filter:blur(9px);z-index:-1}
+.path-art i,.path-art b{position:absolute;width:78px;height:78px;border-radius:18px;border:1px solid color-mix(in srgb,var(--path-color) 65%,#333047);background:linear-gradient(135deg,color-mix(in srgb,var(--path-color) 70%,#3e4561),color-mix(in srgb,var(--path-color) 22%,#181a35) 60%,#181a32);box-shadow:0 6px 0 color-mix(in srgb,var(--path-color) 35%,#17172b),0 12px 18px #0007,inset 0 1px 0 #fffd;transform:rotateX(24deg) rotateY(-30deg) rotateZ(-15deg)}
+.path-art i:nth-child(1){transform:translate(-24px,13px) rotateX(27deg) rotateY(-35deg) rotateZ(-18deg);opacity:.72}
+.path-art i:nth-child(2){transform:translate(14px,-19px) rotateX(28deg) rotateY(-30deg) rotateZ(-15deg);opacity:.88}
+.path-art i:nth-child(3){transform:translate(30px,15px) rotateX(23deg) rotateY(-29deg) rotateZ(-13deg);opacity:.52}
+.path-art b{display:grid;place-items:center;color:#fff;font-size:2.35rem;transform:translate(0,0) rotateX(18deg) rotateY(-23deg) rotateZ(-12deg);text-shadow:0 2px 7px #0008}
+.path-copy{padding:16px 17px 20px;min-width:0}.path-copy .path-kind{font-size:.72rem;color:var(--path-color);display:block;margin-bottom:7px;font-weight:700}.path-copy b{display:block;color:#f0f1fa;font-size:1.18rem;letter-spacing:-.04em;line-height:1.2}.path-copy small{font-size:.82rem;color:#bbc3d6;margin-top:7px;line-height:1.4}.path-arrow{position:absolute;right:15px;top:15px;color:var(--path-color);border:1px solid #ffffff25;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-size:1rem;background:#11122588}
+.home-status{border-top:1px solid #ffffff18;color:#9ca9c4;gap:12px;flex-wrap:wrap;margin-top:27px;padding-top:16px}.home-status button{font-size:.82rem;color:#a6fbe1}.home-status button:last-child{margin-left:0}
+.landing-faq{border-color:#ffffff17;margin-top:20px;gap:40px;padding:35px 0 45px}.landing-faq h2{color:#f3f3fc}.landing-faq p,.faq-items p{color:#a9b4ca}.faq-items details{border-color:#ffffff1b}
+@media(max-width:1100px){.home-nav,.home-inner,.home-bottom,.landing-faq{width:calc(100% - 48px)}.home-nav-links button{padding:7px 8px;font-size:.77rem}.home-nav{gap:10px}.home-brand strong{font-size:1rem}.home-inner{min-height:580px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.home-copy h1{font-size:clamp(3.7rem,8.5vw,6.4rem)}.home-stage{height:550px}.home-path,.home-path+.home-path{min-height:262px}.path-art{height:130px}.path-copy{padding:15px}.path-copy b{font-size:1.04rem}}
+@media(max-width:800px){.home-nav,.home-inner,.home-bottom,.landing-faq{width:calc(100% - 36px)}.home-nav{height:69px;gap:7px}.home-nav-links{display:none}.home-nav-right .home-cta{font-size:.78rem!important;min-height:42px!important;padding:10px 12px!important}.home-inner{display:flex;min-height:0;flex-direction:column;align-items:stretch;padding:40px 0 24px}.home-copy{padding:0}.home-copy h1{font-size:clamp(3.75rem,13vw,6.2rem)}.home-intro{margin-bottom:17px}.home-subtitle{margin:16px 0 23px;font-size:1rem;max-width:560px}.home-stage{height:clamp(420px,78vw,620px);width:100%;max-width:680px;margin:20px auto 0}.orbit-card{width:clamp(140px,27vw,185px);padding:10px;min-height:72px;gap:9px}.orbit-card .orbit-icon{width:31px;height:31px}.orbit-card .orbit-name{font-size:.69rem}.orbit-card .orbit-number{font-size:1.55rem}.orbit-card.hack{left:0;top:11%}.orbit-card.intern{right:0;top:29%}.orbit-card.job{left:0;bottom:17%}.orbit-card.company-float{right:0;bottom:9%}.home-bottom{padding-top:28px}.home-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.home-path,.home-path+.home-path{min-height:230px;border:1px solid #36384d;padding:0}.path-heading{align-items:center}.landing-faq{grid-template-columns:1fr;gap:22px;padding:28px 0}}
+@media(max-width:440px){.home-nav,.home-inner,.home-bottom,.landing-faq{width:calc(100% - 28px)}.home-brand strong{font-size:.96rem}.home-brand .mark{width:34px;height:34px}.home-copy h1{font-size:clamp(3.35rem,15vw,4.45rem)}.home-actions{gap:8px}.home-actions .home-cta,.home-actions .home-link{font-size:.8rem!important;padding:12px!important;min-height:46px!important}.home-subtitle{font-size:.92rem}.home-signal{margin-top:15px}.home-stage{height:390px;margin:5px auto 0}.orbit-card{width:138px;min-height:64px;padding:8px;gap:7px}.orbit-card .orbit-icon{width:27px;height:27px;font-size:.9rem}.orbit-card .orbit-name{font-size:.63rem}.orbit-card .orbit-number{font-size:1.36rem}.orbit-card .orbit-arrow{right:8px;top:8px;font-size:.75rem}.home-status{align-items:start;flex-direction:column}.path-heading h2{font-size:1.65rem}.path-heading p{font-size:.82rem}.path-heading .home-link{padding:9px 10px!important;min-height:40px!important;font-size:.76rem!important;white-space:nowrap}.path-art{height:117px}.path-art i,.path-art b{width:58px;height:58px;border-radius:13px}.path-art b{font-size:1.75rem}.path-copy{padding:12px}.path-copy b{font-size:1rem}.path-copy small{font-size:.76rem}.path-copy .path-kind{font-size:.67rem}.home-path,.home-path+.home-path{min-height:218px}}
+@media(prefers-reduced-motion:reduce){.orbit-card,.home-path,.scout-home .home-cta,.scout-home .home-link{transform:none!important;transition:none!important}}
+
+
+/* Brand showcase: real bundled identifiers. No affiliation is asserted. */
+.brand-showcase{width:min(100% - 8vw,1440px);margin:0 auto;padding:23px 0 33px;border-top:1px solid #ffffff17}
+.brand-showcase-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 16px}
+.brand-showcase-head h2{font-size:clamp(1.16rem,2.3vw,1.75rem);line-height:1.2;letter-spacing:-.04em;margin:0 0 6px;color:#f0f1fc}
+.brand-showcase-head p{color:#a8b2c8;font-size:.8rem;line-height:1.4;margin:0}
+.brand-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;perspective:900px}
+.brand-tile{color:#e7e9fb;border:1px solid #33354b;background:linear-gradient(145deg,#23283b,#151927);border-radius:13px;padding:17px 9px 14px;min-height:98px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:.83rem;position:relative;box-shadow:0 3px 0 #070810,0 8px 18px #0004;transition:transform .22s,border-color .22s,box-shadow .22s;transform-style:preserve-3d}
+.brand-tile:hover{transform:translateY(-4px) rotateX(4deg);border-color:#929df4;box-shadow:0 5px 0 #080b17,0 12px 24px #0007,0 0 22px #a29cff25;color:white}
+.brand-tile-icon{display:grid;place-items:center;width:34px;height:34px;filter:drop-shadow(0 3px 5px #0006)}
+.brand-tile-icon svg{display:block;width:31px;height:31px}
+.brand-tile-arrow{position:absolute;top:8px;right:9px;color:#acb7d2;font-size:.72rem}
+.source-mark svg{display:block;width:25px;height:25px}
+@media(max-width:1100px){.brand-showcase{width:calc(100% - 48px)}.brand-tile{font-size:.75rem;min-height:90px}}
+@media(max-width:800px){.brand-showcase{width:calc(100% - 36px)}.brand-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.brand-showcase-head .home-link{font-size:.75rem;min-height:42px;padding:8px 11px;font-weight:650}.brand-showcase-head{align-items:flex-start}}
+@media(max-width:440px){.brand-showcase{width:calc(100% - 28px)}.brand-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.brand-tile{min-height:86px}.brand-showcase-head{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.brand-tile{transform:none!important;transition:none!important}}
+
 </style></head>
 <body>
 <section class="scout-home" id="home" aria-label="Opportunity Scout home">
   <header class="home-nav">
     <div class="home-brand"><span class="mark" aria-hidden="true">◎</span><strong>Opportunity <span>Scout</span></strong></div>
     <nav class="home-nav-links" aria-label="Explore">
-      <button data-landing-type="Hackathon">Hackathons</button><button data-landing-type="Internship">Internships</button><button data-landing-type="Full-time">Jobs</button><button data-page="projects">Projects</button>
+      <button data-landing-type="Hackathon">Hackathons</button><button data-landing-type="Internship">Internships</button><button data-landing-type="Full-time">Jobs</button><button data-page="projects">Projects</button><button data-page="companies">Companies</button>
     </nav>
-    <div class="home-nav-right"><span class="home-private">Private workspace</span><button class="home-cta" data-page="discover">Open dashboard</button></div>
+    <div class="home-nav-right"><button class="home-cta" data-page="discover">Open dashboard <span aria-hidden="true">↗</span></button></div>
   </header>
-  <main class="home-inner">
-    <div class="home-copy">
-      <p class="home-intro">Welcome, <span class="home-user" id="homeName">Explorer</span></p>
-      <h1>Find your <span>next move.</span></h1>
-      <p class="home-subtitle">One workspace for internships, jobs, hackathons and open-source projects in computer science, AI, fintech, finance and quantitative finance.</p>
-      <div class="home-actions"><button class="home-cta" data-page="discover">Explore opportunities</button><button class="home-link" data-page="projects">Explore open projects</button><button class="home-link" data-page="saved">View saved</button></div>
-      <p class="home-note">Explore India and worldwide remote opportunities, shortlist your favorites and track applications.</p>
-    </div>
-    <div class="home-stage" id="homeStage">
-      <canvas id="scoutGlobe" aria-hidden="true"></canvas>
-      <button class="orbit-card hack" data-landing-type="Hackathon" aria-label="Browse hackathons"><span class="orbit-icon" aria-hidden="true">◇</span><span><span class="orbit-name">Hackathons</span><strong class="orbit-number" data-home-count="Hackathon">—</strong></span></button>
-      <button class="orbit-card intern" data-landing-type="Internship" aria-label="Browse internships"><span class="orbit-icon" aria-hidden="true">▤</span><span><span class="orbit-name">Internships</span><strong class="orbit-number" data-home-count="Internship">—</strong></span></button>
-      <button class="orbit-card job" data-landing-type="Full-time" aria-label="Browse full-time jobs"><span class="orbit-icon" aria-hidden="true">▦</span><span><span class="orbit-name">Full-time jobs</span><strong class="orbit-number" data-home-count="Full-time">—</strong></span></button>
-      <span class="scene-caption" aria-hidden="true">Explore the opportunity universe</span>
-    </div>
+  <main class="home-main">
+    <section class="home-inner" aria-labelledby="portal-heading">
+      <div class="home-copy">
+        <p class="home-intro"><span class="signal-dot" aria-hidden="true"></span> Welcome, <span class="home-user" id="homeName">Explorer</span></p>
+        <h1 id="portal-heading">Your next<br><span>frontier.</span></h1>
+        <p class="home-subtitle">Discover tomorrow's opportunities in computer science, AI, fintech, finance and quant finance. All in one place.</p>
+        <div class="home-actions"><button class="home-cta" data-page="discover">Explore opportunities <span aria-hidden="true">↗</span></button><button class="home-link" data-page="projects">Open-source projects <span aria-hidden="true">↗</span></button></div>
+        <p class="home-note">India &amp; worldwide remote. No account required.</p>
+        <div class="home-signal"><span class="signal-dot" aria-hidden="true"></span><span id="homeStatus" aria-live="polite">Loading your latest listings…</span></div>
+      </div>
+      <div class="home-stage" id="homeStage">
+        <div class="portal-floor" aria-hidden="true"></div>
+        <div class="portal-halo" aria-hidden="true"></div>
+        <div class="portal-fallback" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+        <canvas id="scoutGlobe" aria-hidden="true"></canvas>
+        <button class="orbit-card hack" data-landing-type="Hackathon" aria-label="Browse hackathons"><span class="orbit-icon" aria-hidden="true">◇</span><span><span class="orbit-name">Hackathons</span><strong class="orbit-number" data-home-count="Hackathon">—</strong></span><span class="orbit-arrow" aria-hidden="true">↗</span></button>
+        <button class="orbit-card intern" data-landing-type="Internship" aria-label="Browse internships"><span class="orbit-icon" aria-hidden="true">▤</span><span><span class="orbit-name">Internships</span><strong class="orbit-number" data-home-count="Internship">—</strong></span><span class="orbit-arrow" aria-hidden="true">↗</span></button>
+        <button class="orbit-card job" data-landing-type="Full-time" aria-label="Browse full-time jobs"><span class="orbit-icon" aria-hidden="true">▦</span><span><span class="orbit-name">Full-time jobs</span><strong class="orbit-number" data-home-count="Full-time">—</strong></span><span class="orbit-arrow" aria-hidden="true">↗</span></button>
+        <button class="orbit-card company-float" data-page="companies" aria-label="Browse employers"><span class="orbit-icon" aria-hidden="true">◈</span><span><span class="orbit-name">Company portals</span><strong class="orbit-number" id="homeCompanyCount">—</strong></span><span class="orbit-arrow" aria-hidden="true">↗</span></button>
+        <span class="scene-caption" aria-hidden="true"><span class="signal-dot"></span> Opportunity portal</span>
+      </div>
+    </section>
+    <section class="brand-showcase" aria-labelledby="brands-title"><div class="brand-showcase-head"><div><h2 id="brands-title">Explore global company portals.</h2><p>Tracked employers, not sponsors or partners. Check each original careers website.</p></div><button class="home-link" data-page="companies">View all company portals ↗</button></div><div class="brand-tiles"><a class="brand-tile" href="https://www.google.com/about/careers/applications/jobs/results" target="_blank" rel="noopener noreferrer" aria-label="Google careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#4285F4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Google</title><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg></span><span>Google</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a>
+<a class="brand-tile" href="https://www.metacareers.com/" target="_blank" rel="noopener noreferrer" aria-label="Meta careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#4899FF" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Meta</title><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg></span><span>Meta</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a>
+<a class="brand-tile" href="https://www.nvidia.com/en-in/about-nvidia/careers/" target="_blank" rel="noopener noreferrer" aria-label="NVIDIA careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#85C82D" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>NVIDIA</title><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg></span><span>NVIDIA</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a>
+<a class="brand-tile" href="https://stripe.com/careers/search" target="_blank" rel="noopener noreferrer" aria-label="Stripe careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#9185FF" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Stripe</title><path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z"/></svg></span><span>Stripe</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a>
+<a class="brand-tile" href="https://careers.mastercard.com/us/en/search-results" target="_blank" rel="noopener noreferrer" aria-label="Mastercard careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#FF9A56" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>MasterCard</title><path d="M11.343 18.031c.058.049.12.098.181.146-1.177.783-2.59 1.238-4.107 1.238C3.32 19.416 0 16.096 0 12c0-4.095 3.32-7.416 7.416-7.416 1.518 0 2.931.456 4.105 1.238-.06.051-.12.098-.165.15C9.6 7.489 8.595 9.688 8.595 12c0 2.311 1.001 4.51 2.748 6.031zm5.241-13.447c-1.52 0-2.931.456-4.105 1.238.06.051.12.098.165.15C14.4 7.489 15.405 9.688 15.405 12c0 2.31-1.001 4.507-2.748 6.031-.058.049-.12.098-.181.146 1.177.783 2.588 1.238 4.107 1.238C20.68 19.416 24 16.096 24 12c0-4.094-3.32-7.416-7.416-7.416zM12 6.174c-.096.075-.189.15-.28.231C10.156 7.764 9.169 9.765 9.169 12c0 2.236.987 4.236 2.551 5.595.09.08.185.158.28.232.096-.074.189-.152.28-.232 1.563-1.359 2.551-3.359 2.551-5.595 0-2.235-.987-4.236-2.551-5.595-.09-.08-.184-.156-.28-.231z"/></svg></span><span>Mastercard</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a>
+<a class="brand-tile" href="https://careers.pypl.com/locations/india/" target="_blank" rel="noopener noreferrer" aria-label="PayPal careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#74BAFF" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>PayPal</title><path d="M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z"/></svg></span><span>PayPal</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a>
+<a class="brand-tile" href="https://www.accenture.com/in-en/careers/jobsearch" target="_blank" rel="noopener noreferrer" aria-label="Accenture careers (opens in new tab)"><span class="brand-tile-icon"><svg aria-hidden="true" focusable="false" fill="#CB8CFF" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Accenture</title><path d="m.66 16.95 13.242-4.926L.66 6.852V0l22.68 9.132v5.682L.66 24Z"/></svg></span><span>Accenture</span><span class="brand-tile-arrow" aria-hidden="true">↗</span></a></div></section>
+    <section class="home-bottom" aria-labelledby="paths-heading">
+      <div class="path-heading"><div><h2 id="paths-heading">Choose your next move.</h2><p>Go directly to the opportunities that matter to you.</p></div><button class="home-link" data-page="discover">View all <span aria-hidden="true">↗</span></button></div>
+      <div class="home-bottom-grid">
+        <button class="home-path path-hack" data-landing-type="Hackathon"><div class="path-art art-hack" aria-hidden="true"><i></i><i></i><i></i><b>◇</b></div><div class="path-copy"><span class="path-kind">Hackathons</span><b>Build. Compete. Win.</b><small>Put your ideas to the test.</small></div><span class="path-arrow" aria-hidden="true">↗</span></button>
+        <button class="home-path path-intern" data-landing-type="Internship"><div class="path-art art-intern" aria-hidden="true"><i></i><i></i><i></i><b>↗</b></div><div class="path-copy"><span class="path-kind">Internships</span><b>Launch your career.</b><small>Discover real work experience.</small></div><span class="path-arrow" aria-hidden="true">↗</span></button>
+        <button class="home-path path-job" data-landing-type="Full-time"><div class="path-art art-job" aria-hidden="true"><i></i><i></i><i></i><b>▦</b></div><div class="path-copy"><span class="path-kind">Full-time jobs</span><b>Make your next leap.</b><small>Explore roles across five fields.</small></div><span class="path-arrow" aria-hidden="true">↗</span></button>
+        <button class="home-path path-project" data-page="projects"><div class="path-art art-project" aria-hidden="true"><i></i><i></i><i></i><b>⌘</b></div><div class="path-copy"><span class="path-kind">Open-source projects</span><b>Build your portfolio.</b><small>Find repositories and open issues.</small></div><span class="path-arrow" aria-hidden="true">↗</span></button>
+      </div>
+      <div class="home-status"><span>Explore original source websites, save listings and track applications.</span><button data-page="sources">Explore source directory ↗</button><button data-page="saved">View saved ↗</button></div>
+    </section>
+    <section class="landing-faq" aria-labelledby="faqTitle">
+      <div><h2 id="faqTitle">Opportunity, without the noise.</h2><p>One dashboard for your career search, updated through independent public feeds.</p><button class="home-cta" data-page="discover">Explore opportunities ↗</button></div>
+      <div class="faq-items">
+        <details><summary>How fresh are the listings?</summary><p>Check the dashboard for the latest completed feed scan. Some sources may be partial or unavailable, so always confirm listings on the original website.</p></details>
+        <details><summary>What fields can I explore?</summary><p>Computer science, AI, fintech, finance and quantitative finance, across hackathons, internships, full-time jobs and open-source projects.</p></details>
+        <details><summary>Can I keep a shortlist?</summary><p>Yes. Save listings and use your application tracker. Personal workspace data stays in this browser.</p></details>
+      </div>
+    </section>
   </main>
-  <footer class="home-bottom">
-    <div class="home-bottom-grid">
-      <button class="home-path" data-landing-type="Hackathon"><span class="path-icon" aria-hidden="true">◇</span><span><b>Build something real</b><small>Find competitions and hackathons to put your ideas to work.</small></span></button>
-      <button class="home-path" data-landing-type="Internship"><span class="path-icon" aria-hidden="true">▤</span><span><b>Gain experience</b><small>Discover internships and explore teams that match your interests.</small></span></button>
-      <button class="home-path" data-landing-type="Full-time"><span class="path-icon" aria-hidden="true">▦</span><span><b>Start your career</b><small>Explore entry-level roles and prepare for your next step.</small></span></button>
-    </div>
-    <div class="home-status"><span id="homeStatus" aria-live="polite">Loading your latest listings…</span><button data-page="sources">Explore source directory</button></div>
-  </footer>
-  <!-- Practical FAQ: transparent about independent hosting and source coverage. -->
-  <section class="landing-faq" aria-labelledby="faqTitle">
-    <div><h2 id="faqTitle">Your career search, simplified.</h2>
-      <p>Find relevant opportunities, check the original source, and keep your next steps organized.</p>
-      <button class="home-cta" data-page="discover">Explore opportunities</button>
-    </div>
-    <div class="faq-items">
-      <details><summary>How fresh are the listings?</summary><p>Check the dashboard for the latest completed feed scan. Sources may respond partially or be unavailable, so always confirm an opportunity on its original website.</p></details>
-      <details><summary>What categories can I explore?</summary><p>Hackathons, internships, full-time roles, and open-source projects in computer science, AI, fintech, finance and quantitative finance.</p></details>
-      <details><summary>Can I keep a shortlist and track applications?</summary><p>Yes. Save interesting listings, use the application tracker and update your profile preferences. Your personal workspace data stays in this browser.</p></details>
-    </div>
-  </section>
 </section>
 
 <div class="shell" hidden>
@@ -489,11 +587,13 @@ function coverageForEmployer(e){
  const detail=[row?.pages!=null?row.pages+' pages checked':'',row?.found!=null?row.found+' matching openings found':'',row?.imported!=null?row.imported+' imported or updated':'',row?.attemptedAt?'Attempted '+new Date(row.attemptedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'',row?.verifiedResponse===false?'No verified direct feed in latest attempt':'',row?.successfulAt?'Last verified feed '+new Date(row.successfulAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'',row?.notes||''].filter(Boolean).join(' · ');
  return `<span class="status ${status==='complete'?'good':status==='partial'||status==='unavailable'?'bad':''}">${escapeHtml(label)}</span>${detail?'<p>'+escapeHtml(detail)+'</p>':''}`;
 }
+// Company identity icons sourced from Simple Icons (https://github.com/simple-icons/simple-icons).
+const employerBrandIcons={"Google":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#4285F4\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Google</title><path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/></svg>","Meta":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#4899FF\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Meta</title><path d=\"M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z\"/></svg>","NVIDIA":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#85C82D\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>NVIDIA</title><path d=\"M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z\"/></svg>","Stripe":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#9185FF\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Stripe</title><path d=\"M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z\"/></svg>","Mastercard":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#FF9A56\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>MasterCard</title><path d=\"M11.343 18.031c.058.049.12.098.181.146-1.177.783-2.59 1.238-4.107 1.238C3.32 19.416 0 16.096 0 12c0-4.095 3.32-7.416 7.416-7.416 1.518 0 2.931.456 4.105 1.238-.06.051-.12.098-.165.15C9.6 7.489 8.595 9.688 8.595 12c0 2.311 1.001 4.51 2.748 6.031zm5.241-13.447c-1.52 0-2.931.456-4.105 1.238.06.051.12.098.165.15C14.4 7.489 15.405 9.688 15.405 12c0 2.31-1.001 4.507-2.748 6.031-.058.049-.12.098-.181.146 1.177.783 2.588 1.238 4.107 1.238C20.68 19.416 24 16.096 24 12c0-4.094-3.32-7.416-7.416-7.416zM12 6.174c-.096.075-.189.15-.28.231C10.156 7.764 9.169 9.765 9.169 12c0 2.236.987 4.236 2.551 5.595.09.08.185.158.28.232.096-.074.189-.152.28-.232 1.563-1.359 2.551-3.359 2.551-5.595 0-2.235-.987-4.236-2.551-5.595-.09-.08-.184-.156-.28-.231z\"/></svg>","PayPal":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#74BAFF\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>PayPal</title><path d=\"M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z\"/></svg>","Accenture":"<svg aria-hidden=\"true\" focusable=\"false\" fill=\"#CB8CFF\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Accenture</title><path d=\"m.66 16.95 13.242-4.926L.66 6.852V0l22.68 9.132v5.682L.66 24Z\"/></svg>"};
 function renderEmployerCards(){
  const q=state.companyQuery.trim().toLowerCase(),matches=employers.filter(e=>(state.companySector==='All'||e.sector===state.companySector)&&(!q||[e.name,e.sector,...e.aliases].join(' ').toLowerCase().includes(q)));
  const el=$('#mncResults'),count=$('#mncCount');if(!el||!count)return;
  count.textContent=matches.length+' of '+employers.length+' employers';
- el.innerHTML=matches.length?sectors.filter(sec=>matches.some(e=>e.sector===sec)).map(sec=>`<h3 class="source-section mnc-sector-heading">${escapeHtml(sec)} · ${matches.filter(e=>e.sector===sec).length}</h3><div class="source-grid">${matches.filter(e=>e.sector===sec).map(e=>`<article class="panel source-card mnc-card"><div class="source-card-head"><span class="source-mark" aria-hidden="true">${escapeHtml(initials(e.name))}</span><h3>${escapeHtml(e.name)}</h3></div>${coverageForEmployer(e)}<p>${escapeHtml(e.sector)}</p><div class="mnc-actions"><a class="button primary" href="${attr(e.url)}" target="_blank" rel="noopener noreferrer">Careers website</a><a class="button secondary" data-company="${attr(e.name)}" href="${attr(mncSearchLink(e))}" target="_blank" rel="noopener noreferrer">Search roles</a></div></article>`).join('')}</div>`).join(''):'<div class="panel empty"><h3>No employers match</h3><p>Try another company or sector.</p></div>';
+ el.innerHTML=matches.length?sectors.filter(sec=>matches.some(e=>e.sector===sec)).map(sec=>`<h3 class="source-section mnc-sector-heading">${escapeHtml(sec)} · ${matches.filter(e=>e.sector===sec).length}</h3><div class="source-grid">${matches.filter(e=>e.sector===sec).map(e=>`<article class="panel source-card mnc-card"><div class="source-card-head"><span class="source-mark" aria-hidden="true">${employerBrandIcons[e.name]||escapeHtml(initials(e.name))}</span><h3>${escapeHtml(e.name)}</h3></div>${coverageForEmployer(e)}<p>${escapeHtml(e.sector)}</p><div class="mnc-actions"><a class="button primary" href="${attr(e.url)}" target="_blank" rel="noopener noreferrer">Careers website</a><a class="button secondary" data-company="${attr(e.name)}" href="${attr(mncSearchLink(e))}" target="_blank" rel="noopener noreferrer">Search roles</a></div></article>`).join('')}</div>`).join(''):'<div class="panel empty"><h3>No employers match</h3><p>Try another company or sector.</p></div>';
 }
 function employerDirectory(){return `<section class="mnc-directory"><div class="heading-line"><div><h1>Official MNC careers</h1><p>${employers.length} major employers across ${sectors.length} sectors. Focused on Computer Science, AI, FinTech, Finance and Quant Finance. Browse official portals or search a relevant role.</p></div></div>${hourlyCoverage()}<div class="panel search-panel"><div class="filter-row"><div class="search-box"><input id="mncCompany" aria-label="Filter employers" placeholder="Find a company…" value="${attr(state.companyQuery)}"></div><select id="mncSector" aria-label="Choose employer sector">${selectOptions([['All','All sectors'],...sectors.map(x=>[x,x])],state.companySector)}</select><div class="search-box"><input id="mncRole" aria-label="Job role to search on company sites" placeholder="Job role, e.g. software engineer" value="${attr(state.companyRole)}"></div></div><div class="mnc-toolbar"><span id="mncCount" aria-live="polite"></span><button class="quiet" data-action="mncReset">Clear filters</button></div><p class="mnc-note">Careers portals are official links, not a count of available jobs. Targeted searches do not automatically import listings. Company portals may require sign-in or have unavailable results.</p></div><div id="mncResults"></div></section>`}
 function projectSearchTerms(){return state.projectQuery.trim()||({'Computer Science':'software engineering','AI':'machine learning','FinTech':'fintech payments','Finance':'financial analysis','Quant Finance':'quantitative finance backtesting'}[state.projectField]||'open source')}
@@ -566,11 +666,12 @@ function renderProfile(){return `<div class="heading-line"><div><h1>My profile</
 function updateCounts(){$('#savedCount').textContent=Object.keys(saved).length;$('#appCount').textContent=Object.keys(tracked).length;document.querySelectorAll('.nav button').forEach(b=>{const active=b.dataset.page===state.page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#breadcrumb').textContent={discover:'Discover',saved:'Saved',applications:'Applications',projects:'Projects',companies:'MNC careers',sources:'Sources',profile:'My profile'}[state.page];$('.side-user .avatar').textContent=initials(profile.name);$('.side-user span:last-child').innerHTML=escapeHtml(profile.name||'My profile')+'<small>Personal profile</small>'}
 function updateHome(){
  $('#homeName').textContent=profile.name||'Explorer';
- document.querySelectorAll('[data-home-count]').forEach(el=>{el.textContent=dataReady?String(data.items.filter(x=>x.type===el.dataset.homeCount).length):'—'});
+ $('#homeCompanyCount').textContent=String(employers.length);
+ document.querySelectorAll('[data-home-count]').forEach(el=>{el.textContent=dataReady?data.items.filter(x=>x.type===el.dataset.homeCount).length.toLocaleString('en-IN'):'—'});
  const status=$('#homeStatus');status.textContent='';
  if(loadFailed&&!dataReady){status.textContent='Could not load latest listings. ';const retry=document.createElement('button');retry.dataset.action='retry';retry.textContent='Retry';status.append(retry);return}
  if(!dataReady){status.textContent='Loading your latest listings…';return}
- const strong=document.createElement('strong');strong.textContent=data.items.length+' listings available';status.append(strong,document.createTextNode(data.dbError?' · Showing initial research snapshot':' · '+('Source dates in dashboard')));
+ const strong=document.createElement('strong');strong.textContent=data.items.length.toLocaleString('en-IN')+' listings available';status.append(strong,document.createTextNode(data.dbError?' · Showing initial research snapshot':' · '+('Source dates in dashboard')));
 }
 let globeVisible=null;
 function render(){
@@ -634,59 +735,87 @@ async function refreshBackground(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshBackground()});
 window.addEventListener('focus',refreshBackground);
 /* Perspective projection of an animated spherical radar. No external assets or network requests. */
+/* Native WebGL 3D sculpture: a lit crystalline core, nested solid metallic
+ * rings and orbiting accent nodes. No external rendering libraries. */
 function createGlobe(){
- const canvas=$('#scoutGlobe'),stage=$('#homeStage'),ctx=canvas.getContext('2d'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
- const cards=[...stage.querySelectorAll('.orbit-card')];
- if(!ctx)return {setActive(){}};
- let w=0,h=0,dpr=1,active=false,raf=0,last=0,phase=.6,mx=0,my=0,tx=0,ty=0;
- const TAU=Math.PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- const point=(lat,lon,r=1)=>[r*Math.cos(lat)*Math.cos(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.sin(lon)];
- const stars=Array.from({length:75},(_,i)=>{const rand=k=>((Math.sin((i+1)*k)*43758.5453)%1+1)%1;return [rand(12.9898),rand(78.233),.2+rand(43.19)*.65,rand(66.4)]});
- const nodes=Array.from({length:760},(_,i)=>{const y=1-2*(i+.5)/760,a=i*Math.PI*(3-Math.sqrt(5)),r=Math.sqrt(1-y*y);return [r*Math.cos(a),y,r*Math.sin(a),((i*157)%101)/100]});
- const trails=[[.46,-.9,.42,1.04],[-.22,-2.04,.54,-.48],[.28,.56,-.45,1.79],[.59,2.1,-.2,-2.54]];
- const orbitSpecs=[{r:1.43,tilt:.43,angle:-.41,color:'#9efbe0'},{r:1.57,tilt:.78,angle:1.06,color:'#8db8ff'},{r:1.23,tilt:.14,angle:.28,color:'#a2f8c5'}];
- function resize(){const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;w=rect.width;h=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);if(active&&reduce.matches)draw(0);}
- function draw(t){
-   if(!w||!h)return;
-   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-   const cx=w*.505,cy=h*.46,r=Math.min(w*.30,h*.345),yaw=phase+mx*.42,pitch=-.18+my*.32;
-   const cosY=Math.cos(yaw),sinY=Math.sin(yaw),cosX=Math.cos(pitch),sinX=Math.sin(pitch);
-   const rot=p=>{const x=p[0]*cosY+p[2]*sinY,z=p[2]*cosY-p[0]*sinY;return [x,p[1]*cosX-z*sinX,p[1]*sinX+z*cosX]};
-   const project=p=>{const factor=4.6/(4.6-p[2]);return [cx+p[0]*r*factor,cy-p[1]*r*factor,p[2],factor]};
-   const pp=p=>project(rot(p));
-   const apparent=r*4.6/Math.sqrt(4.6*4.6-1);
-   const glow=ctx.createRadialGradient(cx,cy,r*.22,cx,cy,r*1.85);glow.addColorStop(0,'rgba(51,191,140,.15)');glow.addColorStop(.55,'rgba(50,196,147,.10)');glow.addColorStop(1,'rgba(37,147,115,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-   for(const [sx,sy,size,alpha] of stars){ctx.fillStyle='rgba(171,247,216,'+(.14+alpha*.32)+')';ctx.beginPath();ctx.arc(sx*w,sy*h,size,0,TAU);ctx.fill();}
-   function orbitPoint(spec,a){const x=spec.r*Math.cos(a),y=spec.r*Math.sin(a)*Math.sin(spec.tilt),z=spec.r*Math.sin(a)*Math.cos(spec.tilt);const ang=spec.angle+mx*.11,c=Math.cos(ang),s=Math.sin(ang);return project([x*c-y*s,x*s+y*c,z]);}
-   function drawOrbits(front){for(const spec of orbitSpecs){ctx.strokeStyle=spec.color;ctx.globalAlpha=front?.42:.15;ctx.lineWidth=front?1.1:.8;ctx.beginPath();let lastP=null;for(let i=0;i<=180;i++){const p=orbitPoint(spec,i/180*TAU);if(lastP&&((p[2]+lastP[2]>0)===front)){ctx.moveTo(lastP[0],lastP[1]);ctx.lineTo(p[0],p[1]);}lastP=p;}ctx.stroke();ctx.globalAlpha=1;}}
-   drawOrbits(false);
-   // Atmospheric limb and shaded surface.
-   ctx.save();ctx.shadowColor='#62f2bf38';ctx.shadowBlur=24;ctx.fillStyle='#123b33';ctx.beginPath();ctx.arc(cx,cy,apparent+1,0,TAU);ctx.fill();ctx.restore();
-   const surface=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.1,cx+r*.16,cy+r*.16,apparent*1.23);surface.addColorStop(0,'#235d4e');surface.addColorStop(.49,'#164333');surface.addColorStop(.85,'#092a26');surface.addColorStop(1,'#163b32');
-   ctx.save();ctx.beginPath();ctx.arc(cx,cy,apparent,0,TAU);ctx.clip();ctx.fillStyle=surface;ctx.fillRect(cx-apparent,cy-apparent,apparent*2,apparent*2);
-   function meshPath(points){ctx.beginPath();let prev=null;for(const p of points){const s=pp(p);if(prev&&s[2]>.13&&prev[2]>.13){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(s[0],s[1]);}prev=s;}ctx.stroke()}
-   ctx.strokeStyle='rgba(133,235,191,.17)';ctx.lineWidth=.65;
-   for(let i=-5;i<=5;i++){const lat=i*Math.PI/12;meshPath(Array.from({length:85},(_,k)=>point(lat,k/84*TAU)));}
-   for(let i=0;i<20;i++){const lon=i/20*TAU;meshPath(Array.from({length:49},(_,k)=>point(-Math.PI/2+k/48*Math.PI,lon)));}
-   for(const n of nodes){const p=pp(n);if(p[2]<.1)continue;const v=n[3],opacity=clamp(.14+p[2]*.38+(v>.86?.22:0),0,.8);ctx.fillStyle='rgba('+ (v>.84?'186,255,224':'109,211,176')+','+opacity+')';ctx.beginPath();ctx.arc(p[0],p[1],(v>.84?1.55:.62)*p[3],0,TAU);ctx.fill();}
-   // Curved routes and points on the front surface, like a discovery network.
-   for(let j=0;j<trails.length;j++){const [a,b,c,d]=trails[j],p0=point(a,b),p1=point(c,d);ctx.beginPath();let started=false;for(let k=0;k<=60;k++){const u=k/60;const v=p0.map((v,i)=>v*(1-u)+p1[i]*u);const norm=Math.hypot(...v)||1;const p=pp(v.map(x=>x/norm*(1+.065*Math.sin(Math.PI*u))));if(p[2]<.09){started=false;continue;}if(started)ctx.lineTo(p[0],p[1]);else {ctx.moveTo(p[0],p[1]);started=true;}}ctx.strokeStyle='rgba(182,255,222,.66)';ctx.lineWidth=1.2;ctx.stroke();for(const pos of [p0,p1]){const p=pp(pos);if(p[2]<.12)continue;ctx.fillStyle='#c2ffdc';ctx.shadowColor='#a5ffd4';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p[0],p[1],3.3,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#b2fadd77';ctx.beginPath();ctx.arc(p[0],p[1],7,0,TAU);ctx.stroke();}}
-   const shade=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);shade.addColorStop(0,'rgba(205,255,234,.13)');shade.addColorStop(.45,'rgba(205,255,234,0)');shade.addColorStop(1,'rgba(1,15,16,.32)');ctx.fillStyle=shade;ctx.fillRect(cx-r*1.2,cy-r*1.2,r*2.4,r*2.4);ctx.restore();
-   ctx.strokeStyle='#a9f7d082';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,apparent,0,TAU);ctx.stroke();
-   ctx.strokeStyle='#a0f5d52c';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(cx,cy,apparent+5,0,TAU);ctx.stroke();
-   drawOrbits(true);
-   orbitSpecs.forEach((spec,i)=>{const p=orbitPoint(spec,phase*(i===1?-1.3:1.5)+i*2.17+.8);if(p[2]<0&&Math.hypot(p[0]-cx,p[1]-cy)<apparent) return;const color=spec.color;ctx.save();ctx.shadowColor=color;ctx.shadowBlur=15;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,TAU);ctx.fill();ctx.restore();ctx.strokeStyle=color+'66';ctx.beginPath();ctx.arc(p[0],p[1],7.5,0,TAU);ctx.stroke();});
-   cards.forEach((card,i)=>{const bob=reduce.matches?0:Math.sin(phase*2.1+i*2)*6;card.style.setProperty('--tx',(mx*(9+i*3)).toFixed(2)+'px');card.style.setProperty('--ty',(my*9+bob).toFixed(2)+'px');card.style.setProperty('--ry',(-mx*5).toFixed(2)+'deg');card.style.setProperty('--rx',(my*5).toFixed(2)+'deg');});
+ const canvas=$('#scoutGlobe'),stage=$('#homeStage'),cards=[...stage.querySelectorAll('.orbit-card')];
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let gl;try{gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'low-power'});}catch(e){}
+ if(!gl)return {setActive(){}};
+ const vertex=`
+ attribute vec3 aPosition; attribute vec3 aNormal;
+ uniform mat3 uRotation; uniform vec3 uOffset; uniform float uAspect; uniform mediump float uDistance;
+ varying mediump vec3 vNormal; varying mediump vec3 vPos;
+ void main(){
+  vec3 p=uRotation*aPosition+uOffset;vPos=p;vNormal=normalize(uRotation*aNormal);
+  float z=p.z-uDistance;float f=2.98;
+  gl_Position=vec4(p.x*f/uAspect,p.y*f,-1.005*z-.1604,-z);
+ }`;
+ const fragment=`
+ precision mediump float; varying mediump vec3 vNormal; varying mediump vec3 vPos;
+ uniform vec3 uColor;uniform float uMetal;uniform float uEmission;uniform mediump float uDistance;
+ void main(){
+   vec3 n=normalize(vNormal),v=normalize(vec3(0.0,0.0,uDistance)-vPos);
+   vec3 l=normalize(vec3(-.7,.85,1.2));vec3 l2=normalize(vec3(.9,-.25,.65));
+   float diffuse=max(dot(n,l),0.0),diff2=max(dot(n,l2),0.0);
+   float spec=pow(max(dot(n,normalize(l+v)),0.0),34.0);
+   float spec2=pow(max(dot(n,normalize(l2+v)),0.0),16.0);
+   float rim=pow(1.0-max(dot(n,v),0.0),2.8);
+   vec3 refl=reflect(-v,n);
+   float strip=pow(max(0.0,cos(7.0*refl.x+5.0*refl.y)),8.0);
+   vec3 env=mix(vec3(.14,.11,.32),vec3(.48,.91,.9),smoothstep(-.4,.8,refl.y));
+   vec3 c=uColor*(.17+.48*diffuse+.19*diff2+uEmission)+env*(uMetal*.52+.23*rim);
+   c+=vec3(.48,.86,.94)*spec*(.6+uMetal*.7)+vec3(.65,.39,1.0)*spec2*.41;
+   c+=vec3(.57,.71,.99)*strip*uMetal*.23+uColor*rim*.26;
+   gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);
+ }`;
+ function shader(kind,source){let s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);return null}return s}
+ const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragment);if(!vs||!fs)return{setActive(){}};
+ const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return {setActive(){}};
+ gl.useProgram(program);
+ const aPos=gl.getAttribLocation(program,'aPosition'),aNormal=gl.getAttribLocation(program,'aNormal');
+ const U=Object.fromEntries(['uRotation','uOffset','uAspect','uDistance','uColor','uMetal','uEmission'].map(x=>[x,gl.getUniformLocation(program,x)]));
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
+ const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function mesh(vertices,indices){const v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {v,i,count:indices.length}}
+ function torus(R,r,segments=92,cross=18){const vs=[],ix=[];for(let i=0;i<=segments;i++){const u=i/segments*TAU,cu=Math.cos(u),su=Math.sin(u);for(let j=0;j<=cross;j++){const v=j/cross*TAU,cv=Math.cos(v),sv=Math.sin(v);vs.push((R+r*cv)*cu,(R+r*cv)*su,r*sv,cv*cu,cv*su,sv)}}for(let i=0;i<segments;i++)for(let j=0;j<cross;j++){const a=i*(cross+1)+j,b=a+cross+1;ix.push(a,b,a+1,b,b+1,a+1)}return mesh(vs,ix)}
+ function gem(size=1){const p=[[0,size,0],[size*.75,0,0],[0,0,size*.75],[-size*.75,0,0],[0,0,-size*.75],[0,-size,0]],tri=[[0,2,1],[0,3,2],[0,4,3],[0,1,4],[5,1,2],[5,2,3],[5,3,4],[5,4,1]],verts=[],ix=[];for(let f of tri){const a=p[f[0]],b=p[f[1]],c=p[f[2]],ab=b.map((v,i)=>v-a[i]),ac=c.map((v,i)=>v-a[i]);let n=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];let len=Math.hypot(...n)||1;n=n.map(v=>v/len);for(let k of f){ix.push(verts.length/6);verts.push(...p[k],...n)}}return mesh(verts,ix)}
+ // Column-major rotation matrices and multiplication.
+ const rx=a=>[1,0,0,0,Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a)];
+ const ry=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)];
+ const rz=a=>[Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1];
+ const mul=(a,b)=>Array.from({length:9},(_,i)=>{let r=i%3,c=Math.floor(i/3);return a[r]*b[c*3]+a[r+3]*b[c*3+1]+a[r+6]*b[c*3+2]});
+ const rotation=(x,y,z)=>mul(ry(y),mul(rx(x),rz(z)));
+ const ring=torus(1.27,.22),outer=torus(1.66,.095),trace=torus(1.58,.025),halo=torus(1.93,.033),inner=torus(.89,.06),crystal=gem(.77),node=gem(.115);
+ function drawMesh(m,rot,offset,color,metal,emission){gl.bindBuffer(gl.ARRAY_BUFFER,m.v);gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNormal);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.i);gl.uniformMatrix3fv(U.uRotation,false,rot);gl.uniform3fv(U.uOffset,offset);gl.uniform3fv(U.uColor,color);gl.uniform1f(U.uMetal,metal);gl.uniform1f(U.uEmission,emission);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_SHORT,0)}
+ let alive=true,active=false,raf=0,phase=.4,last=0,px=0,py=0,tx=0,ty=0,width=0,height=0;
+ function resize(){const b=stage.getBoundingClientRect();if(!b.width||!b.height)return;let d=Math.min(window.devicePixelRatio||1,1.45,1000/Math.max(b.width,b.height));width=Math.round(b.width*d);height=Math.round(b.height*d);canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
+ function paint(){
+   if(!alive||!width||!height)return;
+   const asp=width/height,d=asp<.88?7.3:6.75;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(U.uAspect,asp);gl.uniform1f(U.uDistance,d);
+   let p=phase,tilt=py*.22,turn=px*.34,origin=[0,.02,0];
+   // The bright cyan ring and violet ring intersect in three-dimensional space.
+   drawMesh(halo,rotation(1.2+tilt,-.18+turn,p*.22+.3),origin,[.35,.69,.94],.55,.49);
+   drawMesh(outer,rotation(-.68+tilt,.8+turn+p*.12,-.3),origin,[.77,.53,.99],.92,.08);
+   drawMesh(ring,rotation(.59+tilt,-.57+turn+p*.15,.34),origin,[.34,.91,.79],.95,.04);
+   drawMesh(trace,rotation(.59+tilt,-.57+turn+p*.15,.34),origin,[.7,1.,.94],.18,.72);
+   drawMesh(inner,rotation(1.04+tilt,.22+turn-p*.15,.75),origin,[1.,.63,.33],.73,.22);
+   drawMesh(crystal,rotation(.31+tilt,p*.58+turn,.23),[0,.045*Math.sin(p*1.8),0],[.54,.79,1.],1.,.2);
+   const r=1.93,orbitRot=rotation(1.2+tilt,-.18+turn,p*.22+.3);
+   for(let i=0;i<6;i++){let a=p*.58+i*TAU/6,x=r*Math.cos(a),y=r*Math.sin(a),o=[orbitRot[0]*x+orbitRot[3]*y,orbitRot[1]*x+orbitRot[4]*y,orbitRot[2]*x+orbitRot[5]*y];drawMesh(node,rotation(p+i,p*.8,0),o,i%2?[.76,.55,1.]:[.5,1.,.81],.62,.5)}
+   cards.forEach((c,i)=>{const sign=i%2?1:-1;c.style.setProperty('--tx',(px*(10+3*i)+sign*Math.sin(p*1.9+i)*2).toFixed(1)+'px');c.style.setProperty('--ty',(py*10+Math.sin(p*1.5+i*1.8)*6).toFixed(1)+'px');c.style.setProperty('--rx',(-py*4+sign*3).toFixed(1)+'deg');c.style.setProperty('--ry',(-px*9+sign*9).toFixed(1)+'deg')});
  }
- function frame(now){raf=0;if(!active||document.hidden||reduce.matches)return;const dt=Math.min((now-(last||now))/1000,.05);last=now;phase+=dt*.105;mx+=(tx-mx)*.065;my+=(ty-my)*.065;draw(now);raf=requestAnimationFrame(frame);}
- function start(){if(active&&!document.hidden&&!reduce.matches&&!raf){last=0;raf=requestAnimationFrame(frame);}}
- function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
- function setActive(v){active=v;if(v){resize();draw(0);start();}else stop();}
- stage.addEventListener('pointermove',e=>{if(reduce.matches||e.pointerType==='touch')return;const box=stage.getBoundingClientRect();tx=clamp((e.clientX-box.left)/box.width*2-1,-1,1);ty=clamp((e.clientY-box.top)/box.height*2-1,-1,1);});
- stage.addEventListener('pointerleave',()=>{tx=ty=0;});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});
- reduce.addEventListener?.('change',()=>{stop();tx=ty=mx=my=0;if(active){draw(0);start();}});
- if('ResizeObserver'in window)new ResizeObserver(()=>{resize();if(active&&!raf)draw(0);}).observe(stage);else window.addEventListener('resize',resize);
+ function frame(now){raf=0;if(!alive||!active||document.hidden||reduce.matches)return;const dt=Math.min(.05,(now-(last||now))/1000);if(!last||now-last>=25){phase+=dt*.7;px+=(tx-px)*.07;py+=(ty-py)*.07;paint();last=now}raf=requestAnimationFrame(frame)}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0}
+ function start(){if(alive&&active&&!reduce.matches&&!document.hidden&&!raf)raf=requestAnimationFrame(frame)}
+ function setActive(value){active=value;if(value&&alive){resize();paint();start()}else stop()}
+ stage.classList.add('webgl-ready');
+ stage.addEventListener('pointermove',e=>{if(reduce.matches||e.pointerType==='touch')return;const b=stage.getBoundingClientRect();tx=clamp((e.clientX-b.left)/b.width*2-1,-1,1);ty=clamp((e.clientY-b.top)/b.height*2-1,-1,1)});
+ stage.addEventListener('pointerleave',()=>{tx=ty=0});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
+ reduce.addEventListener?.('change',()=>{stop();px=py=tx=ty=0;paint();start()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;stop();stage.classList.remove('webgl-ready');canvas.hidden=true});
+ if('ResizeObserver'in window)new ResizeObserver(()=>{if(active&&alive){resize();paint()}}).observe(stage);else window.addEventListener('resize',()=>{if(active&&alive){resize();paint()}});
  return {setActive};
 }
 
